@@ -281,6 +281,12 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 - **Una sola fila.** Toda lista usa `MinicashListRow` dentro de `MinicashRowGroup` (`ui/components/MinicashListRow.kt`): alto mínimo de 72 dp, 16 dp de relleno lateral y 12 dp vertical, 12 dp entre ícono y texto, 4 dp entre filas, esquinas segmentadas (28 dp en los extremos del grupo, 4 dp entre filas), ícono `ScallopedIcon` de 40 dp, título de una línea (`titleMedium` SemiBold) y subtítulo de una línea (`bodySmall`) pegado debajo, y rebote de 0.97 al tocar. Las filas de Ajustes (`SettingsRowItem`, `SettingsSwitchItem`) y `MinicashOptionRow` son envolturas de la misma fila. Margen de pantalla: 20 dp.
 - **Idiomas.** Los textos viven en `res/values` (español) y `res/values-en`; en Compose se usa `stringResource` y, fuera de ella, `AppStrings`. Las fechas se dan formato con `appDateFormat(es, en)` y la moneda con `toCurrencyFormat()`, que siguen `appLocale()` (es-MX o en-US). Una prueba exige las mismas claves en ambos idiomas.
 
+## 10e. Hora, aviso de saldo y actualizaciones
+
+- **Hora.** En el modal de movimientos, junto a la píldora de la fecha va otra con la hora (`TransactionTimeChip`, mismo estilo). Las filas muestran la hora delante de la cuenta; el formato sigue el idioma (`HH:mm` / `h:mm a`).
+- **Aviso de saldo.** `OverdraftWarning`: ícono de advertencia y texto en color `error` sobre «Guardar», en el lugar del mensaje de qué falta. Informa; nunca deshabilita el botón.
+- **Actualizaciones.** `UpdateRow` en Acerca de usa la fila estándar con indicador circular mientras consulta; el diálogo de versión nueva trae tamaño, notas con desplazamiento y barra de progreso al descargar.
+
 ## 11. Decisiones del PO
 
 1. **Hero de Inicio:** hoy es simétrico de 3 tarjetas. Queda abierta la opción de evolucionarlo a un diseño asimétrico (una pieza grande de patrimonio y dos piezas pequeñas apiladas).

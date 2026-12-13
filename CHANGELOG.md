@@ -2,6 +2,20 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.7.0
+
+### Novedades
+- **Buscar actualizaciones.** En Ajustes → Acerca de, la fila «Buscar actualizaciones» consulta el último release de GitHub y, si hay uno nuevo, muestra su versión, tamaño y notas. «Descargar e instalar» baja el APK, verifica su SHA-256 y abre el instalador del sistema (la primera vez Android pide permitir a Minicash instalar apps; solo se instala si trae la misma firma). La app se conecta a GitHub únicamente cuando tocas la fila: no hay revisiones en segundo plano. Nuevos permisos: `INTERNET` y `REQUEST_INSTALL_PACKAGES`.
+- **Hora en los movimientos.** Elegir otra fecha en el calendario ya no manda el movimiento a la medianoche: conserva su hora. El modal tiene un chip con la hora (se edita con el selector de hora) y las filas la muestran antes de la cuenta («14:32 · Débito • Comida»). Los movimientos viejos, guardados a medianoche, no muestran hora. Los planeados de Quincenas que se marcan como ejecutados toman su día y la hora de ese momento.
+- **Aviso de saldo.** Si un gasto o una transferencia deja la cuenta de origen en negativo, el modal avisa sobre «Guardar» («Débito quedará en -$120.00») sin bloquearlo. En edición cuenta el saldo sin el movimiento original. Las tarjetas de crédito no avisan (su saldo negativo es deuda) y los ingresos tampoco.
+
+### Correcciones
+- Los movimientos del mismo instante ya se ordenan siempre del más reciente al más antiguo (en Movimientos, Inicio y el detalle de cuenta), con el id como desempate.
+
+### Interno
+- `data/update` (lectura de releases, comparación de versiones, descarga con SHA-256), `withPickedDate`/`withTime` y `overdraftBalance`, con pruebas. Reglas 8 (red) y 9 (fecha y hora) en CONTRACTS.
+- No cambia el formato de datos ni la base de datos.
+
 ## 1.6.0
 
 ### Novedades

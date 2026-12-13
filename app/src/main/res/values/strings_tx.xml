@@ -36,4 +36,6 @@
     <string name="tx_delete">Eliminar movimiento</string>
     <string name="tx_delete_confirm_title">¿Eliminar movimiento?</string>
     <string name="tx_delete_confirm_text">Se quitará el movimiento y el saldo de la cuenta se ajusta. Podrás deshacerlo unos segundos.</string>
+    <string name="tx_time_title">Hora del movimiento</string>
+    <string name="tx_overdraft">%1$s quedará en %2$s</string>
 </resources>

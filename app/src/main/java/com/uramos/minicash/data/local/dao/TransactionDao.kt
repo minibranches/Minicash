@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransactionDao {
-    @Query("SELECT * FROM transactions ORDER BY date DESC")
+    @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC")
     fun getAllTransactions(): Flow<List<TransactionEntity>>
 
     // Para la pantalla de inicio: transacciones recientes (últimas 10 globales)
@@ -22,7 +22,7 @@ interface TransactionDao {
     fun getEarliestTransactionDate(): Flow<Long?>
 
     // Para la pantalla de transacciones mensual
-    @Query("SELECT * FROM transactions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
+    @Query("SELECT * FROM transactions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC, id DESC")
     fun getTransactionsBetween(startDate: Long, endDate: Long): Flow<List<TransactionEntity>>
 
     @Query("SELECT COUNT(*) FROM transactions WHERE date BETWEEN :startDate AND :endDate")

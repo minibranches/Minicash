@@ -36,4 +36,6 @@
     <string name="tx_delete">Delete transaction</string>
     <string name="tx_delete_confirm_title">Delete transaction?</string>
     <string name="tx_delete_confirm_text">The transaction will be removed and the account balance adjusted. You can undo it for a few seconds.</string>
+    <string name="tx_time_title">Transaction time</string>
+    <string name="tx_overdraft">%1$s will be at %2$s</string>
 </resources>

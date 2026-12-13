@@ -40,3 +40,34 @@ fun monthKeyLabel(key: String): String {
         .replace(".", "")
     return "${name.replaceFirstChar { it.uppercase() }} $year"
 }
+
+/** Une el día (zona local) de [dayMillis] con la hora del día (zona local) de [timeMillis]. */
+fun combineDayAndTime(dayMillis: Long, timeMillis: Long): Long {
+    val zone = ZoneId.systemDefault()
+    val day = Instant.ofEpochMilli(dayMillis).atZone(zone).toLocalDate()
+    val time = Instant.ofEpochMilli(timeMillis).atZone(zone).toLocalTime()
+    return day.atTime(time).atZone(zone).toInstant().toEpochMilli()
+}
+
+/**
+ * Fecha elegida en el calendario ([pickedUtcMillis], medianoche UTC del día tocado) conservando la hora que ya tenía el
+ * movimiento ([currentMillis]); así elegir otro día no manda el movimiento a la medianoche.
+ */
+fun withPickedDate(pickedUtcMillis: Long, currentMillis: Long): Long =
+    combineDayAndTime(normalizeUtcToLocalMillis(pickedUtcMillis), currentMillis)
+
+/** Cambia la hora y los minutos de [millis] (zona local) y deja igual el día; segundos y milisegundos quedan en cero. */
+fun withTime(millis: Long, hour: Int, minute: Int): Long =
+    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
+        .withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+        .toInstant().toEpochMilli()
+
+/** Hora (0 a 23) y minuto de [millis] en la zona local. */
+fun hourAndMinute(millis: Long): Pair<Int, Int> {
+    val time = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalTime()
+    return time.hour to time.minute
+}
+
+/** Si [millis] trae hora; los movimientos viejos guardados a medianoche exacta se consideran sin hora. */
+fun hasTimeOfDay(millis: Long): Boolean =
+    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalTime() != java.time.LocalTime.MIDNIGHT

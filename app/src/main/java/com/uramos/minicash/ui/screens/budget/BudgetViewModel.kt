@@ -219,7 +219,7 @@ class BudgetViewModel(
                                 categoryId = categoryId,
                                 amount = item.amount,
                                 type = TransactionType.EXPENSE,
-                                date = item.dueDate ?: System.currentTimeMillis(),
+                                date = executedAt(item.dueDate),
                                 note = AppStrings.get(R.string.budget_tx_note, item.concept)
                             )
                         )
@@ -232,7 +232,7 @@ class BudgetViewModel(
                                 categoryId = categoryId,
                                 amount = item.amount,
                                 type = TransactionType.INCOME,
-                                date = item.dueDate ?: System.currentTimeMillis(),
+                                date = executedAt(item.dueDate),
                                 note = AppStrings.get(R.string.budget_tx_note_typed, item.type.displayName, item.concept)
                             )
                         )
@@ -309,3 +309,7 @@ class BudgetViewModel(
 /** Partidas del tipo elegido con las píldoras del resumen; sin filtro (null) se devuelven todas, en el mismo orden. */
 internal fun filterBudgetItems(items: List<BudgetItemEntity>, filter: BudgetItemType?): List<BudgetItemEntity> =
     if (filter == null) items else items.filter { it.type == filter }
+
+/** Fecha con la que se registra un planeado al marcarlo ejecutado: su día y la hora de ahora (o ahora mismo si no tiene día). */
+internal fun executedAt(dueDate: Long?, now: Long = System.currentTimeMillis()): Long =
+    if (dueDate == null) now else com.uramos.minicash.ui.utils.combineDayAndTime(dueDate, now)

@@ -7,3 +7,5 @@
 * **Regla 5 (Navegación Flotante):** Prohibido usar `Modifier.weight` o `TooltipBox` dentro de la barra flotante. Prohibido añadir fondos opacos detrás de la cápsula; se permite un velo de color sobre el contenido (ver DESIGN.md §6). El desenfoque progresivo nativo (`Modifier.blur` con `BlurRadiusSpec`) está apagado por rendimiento; solo se reactiva tras medirlo con el build `perf`.
 * **Regla 6 (Tipografía y Texto):** Quicksand local con `tnum` obligatorio para cifras. Sentence case estricto en español en toda la interfaz.
 * **Regla 7 (Base de Datos):** MinicashDatabase v3 con migraciones explícitas. Prohibido `fallbackToDestructiveMigration`.
+* **Regla 8 (Red):** La app solo usa Internet cuando la persona lo pide, con «Buscar actualizaciones» (consulta y descarga desde GitHub Releases, con el SHA-256 verificado). Prohibido el tráfico en segundo plano, la telemetría y enviar datos de finanzas.
+* **Regla 9 (Fecha y hora):** `TransactionEntity.date` guarda el instante completo en milisegundos. Elegir otro día conserva la hora; una fecha a medianoche exacta es un movimiento sin hora (los viejos) y no la muestra.

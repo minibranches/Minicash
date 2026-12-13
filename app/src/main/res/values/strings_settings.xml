@@ -177,4 +177,17 @@
     <string name="backup_daily_off">Desactivado</string>
     <string name="backup_wipe_word">BORRAR</string>
     <string name="set_language">Idioma</string>
+    <string name="upd_section">Actualizaciones</string>
+    <string name="upd_check">Buscar actualizaciones</string>
+    <string name="upd_note">La app se conecta a GitHub solo cuando tocas «Buscar actualizaciones».</string>
+    <string name="upd_up_to_date">Tienes la última versión (%1$s)</string>
+    <string name="upd_error_offline">No se pudo conectar. Revisa tu conexión.</string>
+    <string name="upd_error_generic">No se pudo completar: %1$s</string>
+    <string name="upd_available_title">Versión %1$s disponible</string>
+    <string name="upd_available_size">Tamaño: %1$s</string>
+    <string name="upd_download">Descargar e instalar</string>
+    <string name="upd_later">Ahora no</string>
+    <string name="upd_downloading">Descargando…</string>
+    <string name="upd_verify_failed">La descarga no coincide con la publicada y se descartó.</string>
+    <string name="upd_allow_install">Permite que Minicash instale apps y vuelve a tocar «Descargar e instalar».</string>
 </resources>

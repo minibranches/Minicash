@@ -3,6 +3,7 @@ package com.uramos.minicash.ui.transactions
 import com.uramos.minicash.ui.utils.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
+import com.uramos.minicash.data.util.overdraftBalance
 import com.uramos.minicash.ui.components.MinicashSwipeNumpad
 import com.uramos.minicash.ui.theme.MinicashTransitions
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -149,6 +150,7 @@ fun EditTransactionSheet(
     var showAccountSheet by remember { mutableStateOf(false) }
     var pickingAccountForDestination by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     // El teclado numérico y el del sistema ocupan el mismo lugar: se ve uno u otro según el teclado del sistema
     val imeVisible = WindowInsets.isImeVisible
@@ -275,6 +277,7 @@ fun EditTransactionSheet(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
+                    TransactionTimeChip(millis = selectedDateMillis, onClick = { showTimePicker = true })
                     }
                 }
             }
@@ -671,6 +674,12 @@ fun EditTransactionSheet(
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
+                } else {
+                    // Aviso (sin bloquear) si el cambio deja la cuenta de origen en negativo
+                    val overdraft = overdraftBalance(selectedAccount, type, rawAmount, original = transaction)
+                    if (overdraft != null && selectedAccount != null) {
+                        OverdraftWarning(accountName = selectedAccount.name, balanceAfterCents = overdraft)
+                    }
                 }
 
                         MinicashFilledButton(
@@ -767,6 +776,20 @@ fun EditTransactionSheet(
         )
     }
 
+    if (showTimePicker) {
+        val (hour, minute) = com.uramos.minicash.ui.utils.hourAndMinute(selectedDateMillis)
+        com.uramos.minicash.ui.components.MinicashTimePickerDialog(
+            title = stringResource(R.string.tx_time_title),
+            initialHour = hour,
+            initialMinute = minute,
+            onConfirm = { h, m ->
+                selectedDateMillis = com.uramos.minicash.ui.utils.withTime(selectedDateMillis, h, m)
+                showTimePicker = false
+            },
+            onDismiss = { showTimePicker = false }
+        )
+    }
+
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(initialSelectedDateMillis = normalizeLocalToUtcMillis(selectedDateMillis))
         DatePickerDialog(
@@ -775,7 +798,7 @@ fun EditTransactionSheet(
                 MinicashTextButton(
                     onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
-                            selectedDateMillis = normalizeUtcToLocalMillis(millis)
+                            selectedDateMillis = com.uramos.minicash.ui.utils.withPickedDate(millis, selectedDateMillis)
                         }
                         showDatePicker = false
                     }

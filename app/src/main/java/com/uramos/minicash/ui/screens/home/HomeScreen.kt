@@ -688,11 +688,13 @@ fun CompactTransactionRow(
         }
     }
 
-    val subtitleText = remember(accountName, categoryName) {
-        if (!categoryName.isNullOrBlank()) {
-            "$accountName • $categoryName"
+    val subtitleText = remember(accountName, categoryName, transaction.date) {
+        val base = if (!categoryName.isNullOrBlank()) "$accountName • $categoryName" else accountName
+        // La hora va primero; los movimientos viejos guardados a medianoche exacta no la muestran
+        if (com.uramos.minicash.ui.utils.hasTimeOfDay(transaction.date)) {
+            appDateFormat("HH:mm", "h:mm a").format(java.util.Date(transaction.date)) + " · " + base
         } else {
-            accountName
+            base
         }
     }
 

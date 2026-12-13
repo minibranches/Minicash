@@ -3,6 +3,7 @@ package com.uramos.minicash.ui.transactions
 import com.uramos.minicash.ui.utils.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
+import com.uramos.minicash.data.util.overdraftBalance
 import com.uramos.minicash.ui.components.MinicashSwipeNumpad
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.isImeVisible
@@ -147,6 +148,7 @@ fun AddTransactionSheet(
     var showAccountSheet by remember { mutableStateOf(false) }
     var pickingAccountForDestination by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
     // El teclado numérico y el del sistema ocupan el mismo lugar: se ve uno u otro según el teclado del sistema
     val imeVisible = WindowInsets.isImeVisible
 
@@ -253,12 +255,16 @@ fun AddTransactionSheet(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                        Surface(
-                            onClick = { showDatePicker = true },
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.height(32.dp)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Surface(
+                                onClick = { showDatePicker = true },
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.height(32.dp)
+                            ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -277,6 +283,8 @@ fun AddTransactionSheet(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
+                            }
+                            TransactionTimeChip(millis = state.selectedDate, onClick = { showTimePicker = true })
                         }
                     }
 
@@ -714,6 +722,12 @@ fun AddTransactionSheet(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
+                    } else {
+                        // Aviso (sin bloquear) si el gasto o la transferencia deja la cuenta de origen en negativo
+                        val overdraft = overdraftBalance(selectedAccount, state.type, rawAmount)
+                        if (overdraft != null && selectedAccount != null) {
+                            OverdraftWarning(accountName = selectedAccount.name, balanceAfterCents = overdraft)
+                        }
                     }
 
                     // Botón Guardar fijo al pie, ancho completo: nunca depende del teclado que esté a la vista
@@ -780,6 +794,20 @@ fun AddTransactionSheet(
         )
     }
 
+    if (showTimePicker) {
+        val (hour, minute) = com.uramos.minicash.ui.utils.hourAndMinute(state.selectedDate)
+        com.uramos.minicash.ui.components.MinicashTimePickerDialog(
+            title = stringResource(R.string.tx_time_title),
+            initialHour = hour,
+            initialMinute = minute,
+            onConfirm = { h, m ->
+                viewModel.onDateChange(com.uramos.minicash.ui.utils.withTime(state.selectedDate, h, m))
+                showTimePicker = false
+            },
+            onDismiss = { showTimePicker = false }
+        )
+    }
+
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
             // El selector trabaja en medianoche UTC: sin convertir, de noche mostraba (y guardaba) el día siguiente
@@ -791,7 +819,7 @@ fun AddTransactionSheet(
                 MinicashTextButton(
                     onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
-                            viewModel.onDateChange(normalizeUtcToLocalMillis(millis))
+                            viewModel.onDateChange(com.uramos.minicash.ui.utils.withPickedDate(millis, state.selectedDate))
                         }
                         showDatePicker = false
                     }

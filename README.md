@@ -13,7 +13,7 @@ Hecha con Kotlin, Jetpack Compose y Material 3 Expressive. Disponible en **espa�
 ## Qué hace
 
 - **Inicio.** Patrimonio total en una franja (o tarjeta), tus cuentas en un carrusel con un acabado por tipo —débito con chip, crédito con borde y «A pagar», efectivo como billete, ahorro con monedas—, la distribución del mes y los movimientos recientes. La distribución tiene cuatro estilos: dona, barras, barra apilada (la predeterminada) y Top 5 con la variación contra el mes anterior. Un selector de año y mes permite revisar meses anteriores. Desde **Ajustes → Inicio** eliges qué secciones se ven, su orden (se arrastran) y los estilos.
-- **Movimientos.** Gastos, ingresos y transferencias entre cuentas, organizados por mes, con búsqueda (recuerda las búsquedas recientes) y filtros. Se elimina deslizando una fila de derecha a izquierda, con «Deshacer»; la pulsación larga activa la selección múltiple. El botón de agregar despliega Gasto, Ingreso o Transferencia, y el modal sugiere cuenta y categoría a partir de movimientos anteriores.
+- **Movimientos.** Gastos, ingresos y transferencias entre cuentas, con fecha y **hora** (se edita en el modal y ordena con precisión dentro del día), organizados por mes, con búsqueda (recuerda las búsquedas recientes) y filtros. Se elimina deslizando una fila de derecha a izquierda, con «Deshacer»; la pulsación larga activa la selección múltiple. El botón de agregar despliega Gasto, Ingreso o Transferencia, y el modal sugiere cuenta y categoría a partir de movimientos anteriores. Si un gasto o una transferencia deja la cuenta de origen en negativo, avisa sin bloquear (las tarjetas de crédito no avisan: su saldo negativo es deuda).
 - **Detalle de cuenta.** Saldo, cambio del saldo en los últimos 6 meses y los movimientos de esa cuenta.
 - **Quincenas.** Planeación por quincena: los *planeados* (ingresos, gastos y reembolsos) en cuadrícula, con resumen de lo disponible y barra de avance. Las píldoras de Ingresos, Reembolsos y Gastos filtran con un toque. Se marcan como ejecutados, se reordenan con pulsación larga y se copian de una quincena a otra.
 - **Créditos.** Compras a meses en tarjetas de dos columnas, con barra de progreso ondulada, avance por mensualidad, fecha estimada de término y aviso antes de cada pago. El día de pago se configura en la institución (tarjeta o banco) y las compras lo heredan; cada compra puede usar otro día. Los liquidados quedan en una sección plegable.
@@ -31,13 +31,13 @@ La interfaz está en español e inglés. Se elige al empezar (primer paso del as
 
 ## Privacidad
 
-Los datos se guardan únicamente en una base de datos local (Room) del dispositivo. La app no pide cuenta, no usa red para tus finanzas y las copias de seguridad las guardas tú donde prefieras. El bloqueo opcional lo resuelve el sistema: la app solo recibe si la verificación tuvo éxito.
+Los datos se guardan únicamente en una base de datos local (Room) del dispositivo. La app no pide cuenta, no envía tus finanzas a ningún lado y las copias de seguridad las guardas tú donde prefieras. Usa Internet solo cuando tocas **Buscar actualizaciones** (Ajustes → Acerca de): consulta el último release de GitHub y, si hay uno nuevo y lo aceptas, descarga el APK, verifica su SHA-256 y abre el instalador del sistema; Android solo lo instala si trae la misma firma. No hay conexiones en segundo plano. El bloqueo opcional lo resuelve el sistema: la app solo recibe si la verificación tuvo éxito.
 
 ## Instalación
 
 1. Descarga el APK más reciente de la sección de [Releases](https://github.com/minibranches/Minicash/releases) (o compílalo tú, ver más abajo).
 2. Ábrelo en tu teléfono y permite la instalación desde ese origen si Android lo pide.
-3. En la primera apertura, un asistente de bienvenida te guía para empezar. En Android 13 o superior, la app pide permiso de notificaciones si hay avisos programados.
+3. En la primera apertura, un asistente de bienvenida te guía para empezar. Para actualizar, usa **Ajustes → Acerca de → Buscar actualizaciones** o baja el APK nuevo de Releases. En Android 13 o superior, la app pide permiso de notificaciones si hay avisos programados.
 
 Requiere Android 8.0 (API 26) o superior.
 
@@ -71,6 +71,7 @@ La firma de release se configura con un archivo `keystore.properties` en la raí
 | Tareas en segundo plano | WorkManager (avisos de pago, recordatorio diario y copias automáticas) |
 | Widgets | Jetpack Glance |
 | Respaldos | Gson, formato JSON versionado |
+| Actualizaciones | `HttpURLConnection` hacia GitHub Releases, solo bajo demanda |
 | Reordenar listas | `sh.calvin.reorderable` |
 
 ## Estructura
@@ -94,7 +95,7 @@ Más detalle de diseño y contratos entre capas en [DESIGN.md](DESIGN.md) y [CON
 
 ## Pruebas
 
-Las pruebas unitarias cubren el cálculo de fechas de pago y la herencia entre institución y compra, el teclado numérico y el formato compacto de montos, el contraste de colores, el efecto de cada movimiento sobre los saldos (y que borrar y restaurar se cancelen), la elección de cuentas de una transferencia, los totales mensuales por cuenta, el CSV (escape, fórmulas y periodos), las búsquedas recientes, la regla del bloqueo, la configuración de Inicio y que los textos en español e inglés tengan las mismas claves.
+Las pruebas unitarias cubren el cálculo de fechas de pago y la herencia entre institución y compra, el teclado numérico y el formato compacto de montos, el contraste de colores, el efecto de cada movimiento sobre los saldos (y que borrar y restaurar se cancelen), la elección de cuentas de una transferencia, los totales mensuales por cuenta, el CSV (escape, fórmulas y periodos), las búsquedas recientes, la regla del bloqueo, la configuración de Inicio y que los textos en español e inglés tengan las mismas claves, la hora de los movimientos, el aviso de saldo y la lectura de releases y versiones.
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -102,7 +103,7 @@ Las pruebas unitarias cubren el cálculo de fechas de pago y la herencia entre i
 
 ## Estado
 
-Proyecto personal en uso diario. Está en versión 1.6.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
+Proyecto personal en uso diario. Está en versión 1.7.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
 
 ## Licencia
 

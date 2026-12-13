@@ -1,5 +1,7 @@
 package com.uramos.minicash.ui.screens.settings
 
+import com.uramos.minicash.ui.components.MinicashSectionNote
+import kotlinx.coroutines.launch
 import com.uramos.minicash.ui.utils.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
@@ -62,8 +64,16 @@ fun AboutScreen(onBackClick: () -> Unit) {
     val versionName = remember { appVersionName(context) }
 
     val fadeListState = rememberLazyListState()
+    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = {
+            androidx.compose.material3.SnackbarHost(
+                snackbarHostState,
+                modifier = Modifier.padding(bottom = com.uramos.minicash.ui.utils.FLOATING_NAV_CLEARANCE)
+            )
+        },
         containerColor = MaterialTheme.colorScheme.screenBackground,
         topBar = {
             MinicashSubScreenTopBar(title = stringResource(R.string.set_group_about), onBack = onBackClick, scrollBehavior = scrollBehavior)
@@ -114,6 +124,12 @@ fun AboutScreen(onBackClick: () -> Unit) {
                     }
                 }
             }
+
+            item { MinicashSectionLabel(stringResource(R.string.upd_section)) }
+            item {
+                UpdateRow(currentVersion = versionName, onMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } })
+            }
+            item { MinicashSectionNote(stringResource(R.string.upd_note)) }
 
             item { MinicashSectionLabel(stringResource(R.string.set_about_connect)) }
             item {

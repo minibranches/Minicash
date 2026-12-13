@@ -177,4 +177,17 @@
     <string name="backup_daily_off">Off</string>
     <string name="backup_wipe_word">DELETE</string>
     <string name="set_language">Language</string>
+    <string name="upd_section">Updates</string>
+    <string name="upd_check">Check for updates</string>
+    <string name="upd_note">The app connects to GitHub only when you tap “Check for updates”.</string>
+    <string name="upd_up_to_date">You have the latest version (%1$s)</string>
+    <string name="upd_error_offline">Couldn’t connect. Check your connection.</string>
+    <string name="upd_error_generic">Couldn’t complete: %1$s</string>
+    <string name="upd_available_title">Version %1$s available</string>
+    <string name="upd_available_size">Size: %1$s</string>
+    <string name="upd_download">Download and install</string>
+    <string name="upd_later">Not now</string>
+    <string name="upd_downloading">Downloading…</string>
+    <string name="upd_verify_failed">The download doesn’t match the published file and was discarded.</string>
+    <string name="upd_allow_install">Allow Minicash to install apps, then tap “Download and install” again.</string>
 </resources>
