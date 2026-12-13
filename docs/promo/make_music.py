@@ -1,7 +1,7 @@
 """Genera la música de fondo del video promocional de Minicash.
 
 Síntesis propia con numpy (sin muestras ni licencias de terceros): pad cálido,
-piano eléctrico en arpegio, bajo suave y percusión ligera. 96 BPM, 32 s.
+piano eléctrico en arpegio, bajo suave y percusión ligera. 96 BPM, 40 s.
 Uso: python make_music.py salida.wav
 """
 import sys
@@ -11,7 +11,7 @@ import wave
 SR = 44100
 BPM = 96
 BEAT = 60 / BPM
-BARS = 13  # 13 compases * 2.5 s = 32.5 s
+BARS = 16  # 16 compases * 2.5 s = 40 s
 DUR = BARS * 4 * BEAT
 N = int(DUR * SR)
 rng = np.random.default_rng(7)

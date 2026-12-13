@@ -21,7 +21,6 @@
         background: var(--pg);
       }
       .abs { position: absolute; }
-      .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
 
       /* ---------- fondo con formas M3E ---------- */
       #bg .blob { position: absolute; }
@@ -56,60 +55,107 @@
       #m3e span { font-size: 30px; font-weight: 700; color: var(--ink); }
 
       /* ---------- teléfono ---------- */
-      #phoneWrap { position: absolute; left: 1230px; top: 70px; width: 450px; height: 940px; }
+      #phoneWrap { position: absolute; left: 1230px; top: 56px; width: 450px; height: 967px; }
       .phone {
         position: absolute; inset: 0; border-radius: 68px; background: #0b0f14; padding: 14px;
-        box-shadow: 0 50px 90px rgba(9, 30, 66, .28), 0 0 0 2px #2a313c inset;
-        --bg: #f8fafc; --c-low: #f2f4f8; --c: #eceef2; --c-high: #e6e8ee; --c-highest: #e0e2e8;
-        --on: #191c20; --onv: #43474e; --pri: #1a73e8; --on-pri: #ffffff; --pri-c: #d2e3fc; --on-pri-c: #041e49;
-        --sec-c: #d7e3f7; --on-sec-c: #101c2b; --inc: #1b6d2f; --inc-c: #a5f5a8; --exp: #ba1a1a; --ter: #39656d; --ter-c: #bcebf5;
+        box-shadow: 0 50px 90px rgba(9, 30, 66, .30), 0 0 0 2px #2a313c inset;
+        /* tema oscuro por defecto (paleta de DESIGN.md) */
+        --bg: #0f141c; --low: #141923; --c: #181e29; --hi: #222936; --hst: #2c3444;
+        --on: #e1e6f0; --onv: #c2c7d0;
+        --pri: #8ab4f8; --onpri: #041e49; --pric: #0842a0; --onpric: #d2e3fc; --sel: #a8c7fa; --onsel: #041e49;
+        --err: #ffb4ab; --errc: #93000a; --errg: #ffdad6; --inc: #89d98e; --incc: #00531e; --incg: #a5f5a8;
+        --trf: #a0cfd8; --trfc: #1f4d55;
       }
-      .screen { position: relative; width: 422px; height: 912px; border-radius: 54px; overflow: hidden; background: var(--bg); color: var(--on); }
-      .cam { position: absolute; left: 50%; top: 14px; margin-left: -11px; width: 22px; height: 22px; border-radius: 50%; background: #0b0f14; z-index: 30; }
-      .sbar { position: absolute; left: 30px; top: 14px; font-size: 18px; font-weight: 700; z-index: 25; color: var(--on); }
-      .page { position: absolute; inset: 0; opacity: 0; }
-      .scroll { position: absolute; left: 0; top: 0; width: 422px; }
-      .pad { padding: 0 20px; }
+      .screen { position: relative; width: 422px; height: 939px; border-radius: 54px; overflow: hidden; background: var(--bg); color: var(--on); }
+      .cam { position: absolute; left: 50%; top: 14px; margin-left: -10px; width: 20px; height: 20px; border-radius: 50%; background: #0b0f14; z-index: 30; }
+      .sbar { position: absolute; left: 28px; top: 14px; font-size: 14px; font-weight: 700; z-index: 25; color: var(--on); }
+      #z { position: absolute; left: 0; top: 0; width: 1084px; height: 2412px; zoom: 0.38929; }
 
-      .h1 { font-size: 40px; font-weight: 700; letter-spacing: -.5px; }
-      .sec { font-size: 25px; font-weight: 700; }
-      .row { display: flex; align-items: center; }
-      .iconbtn { width: 50px; height: 50px; border-radius: 50%; background: var(--c-high); display: flex; align-items: center; justify-content: center; }
-      svg.i { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      /* ===== componentes (medidas en px de la captura, 1084 de ancho) ===== */
+      .pg { position: absolute; left: 0; top: 0; width: 1084px; height: 2412px; opacity: 0; }
+      .ttl { position: absolute; left: 54px; font-size: 66px; line-height: 80px; font-weight: 700; letter-spacing: -1px; }
+      .cbtn { position: absolute; width: 104px; height: 104px; border-radius: 50%; background: var(--hi); display: flex; align-items: center; justify-content: center; }
+      .cbtn svg { width: 54px; height: 54px; }
+      .cbtn.lg { width: 126px; height: 126px; }
+      svg.i { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      svg.f { fill: currentColor; stroke: none; }
+      .sec { position: absolute; left: 54px; font-size: 48px; line-height: 60px; font-weight: 700; }
+      .pill { position: absolute; border-radius: 999px; background: var(--hi); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+      .pill .v { font-size: 46px; font-weight: 700; line-height: 54px; font-variant-numeric: tabular-nums; }
+      .pill .l { font-size: 33px; font-weight: 600; line-height: 40px; color: var(--onv); }
+      .pill .fillbar { position: absolute; top: 0; bottom: 0; left: 0; background: var(--hst); opacity: .8; }
+      .pill > *:not(.fillbar) { position: relative; }
+      .c { font-size: 0.66em; font-weight: 600; }
+      .pos { color: var(--inc); } .neg { color: var(--err); }
+      .selbar { position: absolute; left: 54px; width: 976px; height: 136px; border-radius: 999px; background: var(--hi); }
+      .selbar .yr { position: absolute; left: 15px; top: 16px; width: 198px; height: 105px; border-radius: 999px; background: var(--pri); color: var(--onpri); font-size: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; }
+      .selbar .mo { position: absolute; top: 0; height: 136px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--onv); width: 147px; }
+      .selbar .mo.on { top: 16px; height: 105px; border-radius: 999px; background: var(--pric); color: var(--onpric); font-weight: 700; }
+      .selbar svg { position: absolute; top: 44px; width: 48px; height: 48px; }
+      .cookie { position: absolute; width: 100px; height: 100px; }
+      .cookie svg.k { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+      .cookie .gw { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; display: block; }
+      .cookie .gw svg { width: 100%; height: 100%; }
 
-      .card { position: absolute; }
-      .lbl { font-size: 19px; color: var(--onv); }
-      .money { font-weight: 700; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+      /* filas */
+      .dh { position: absolute; left: 75px; width: 936px; height: 90px; display: flex; justify-content: space-between; align-items: center; font-size: 41px; color: var(--onv); }
+      .rowc { position: absolute; left: 54px; width: 976px; height: 187px; border-radius: 94px; overflow: hidden; background: var(--errc); }
+      .rowc .trash { position: absolute; right: 60px; top: 54px; width: 80px; height: 80px; color: var(--errg); }
+      .rowin { position: absolute; inset: 0; background: var(--c); border-radius: 94px; display: flex; align-items: center; padding: 0 42px 0 43px; }
+      .rowin .tx { margin-left: 135px; }
+      .rowin .t { font-size: 45px; line-height: 54px; font-weight: 600; }
+      .rowin .s { font-size: 32px; line-height: 40px; color: var(--onv); }
+      .rowin .a { margin-left: auto; font-size: 45px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-      /* filas segmentadas */
-      .mrow { position: absolute; left: 20px; width: 382px; height: 84px; background: var(--c-high); display: flex; align-items: center; padding: 0 18px; gap: 14px; }
-      .mrow .ic { width: 52px; height: 52px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; }
-      .mrow .t { font-size: 22px; font-weight: 700; line-height: 1.15; }
-      .mrow .s { font-size: 16.5px; color: var(--onv); font-weight: 600; }
-      .mrow .a { margin-left: auto; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
-      .inc { color: var(--inc); } .exp { color: var(--exp); } .trf { color: var(--ter); }
-      .ic.inc { background: var(--inc-c); color: var(--inc); } .ic.exp { background: #ffdad6; color: var(--exp); } .ic.trf { background: var(--ter-c); color: var(--ter); }
-      .grp { position: absolute; left: 24px; font-size: 20px; font-weight: 700; color: var(--onv); }
+      /* cuentas */
+      .acc { position: absolute; top: 0; width: 724px; height: 399px; border-radius: 96px; overflow: hidden; }
+      .acc .n { position: absolute; left: 48px; top: 44px; font-size: 44px; line-height: 52px; font-weight: 700; }
+      .acc .s { position: absolute; left: 48px; top: 100px; font-size: 32px; opacity: .8; }
+      .acc .m { position: absolute; left: 48px; bottom: 44px; font-size: 54px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-      /* partidas de gastos fijos */
-      .part { position: absolute; width: 187px; height: 128px; background: var(--c-high); border-radius: 24px; padding: 16px 18px; }
-      .part .t { font-size: 19px; max-width: 110px; font-weight: 700; }
-      .part .a { position: absolute; left: 18px; bottom: 16px; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
-      .cbx { position: absolute; right: 14px; top: 14px; width: 38px; height: 38px; border-radius: 10px; border: 3px solid var(--onv); }
-      .cbx .fill { position: absolute; inset: -3px; border-radius: inherit; background: var(--pri); opacity: 0; }
-      .cbx svg { position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; fill: none; stroke: var(--on-pri); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+      /* tarjetas de lista */
+      .qc { position: absolute; width: 477px; height: 242px; border-radius: 84px; background: var(--c); padding: 34px 36px; }
+      .qc .t { font-size: 41px; line-height: 50px; font-weight: 700; }
+      .qc .s { font-size: 30px; line-height: 38px; color: var(--onv); }
+      .qc .a { position: absolute; left: 36px; bottom: 30px; font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .qc .bg { position: absolute; inset: 0; border-radius: 84px; background: var(--pric); opacity: 0; }
+      .qc .t, .qc .s { position: relative; }
+      .qc .badge { position: absolute; right: 26px; top: 26px; width: 84px; height: 84px; }
+      .qc .badge .k { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .qc .badge .ck { position: absolute; left: 22px; top: 22px; width: 40px; height: 40px; fill: none; stroke: var(--onsel); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+      .cc { position: absolute; width: 474px; height: 544px; border-radius: 104px; background: var(--c); }
+      .cc .ic { position: absolute; left: 36px; top: 38px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+      .cc .ic svg { width: 46px; height: 46px; }
+      .cc .pc { position: absolute; right: 36px; top: 62px; font-size: 36px; font-weight: 600; color: var(--onv); }
+      .cc .n { position: absolute; left: 36px; top: 148px; font-size: 46px; line-height: 56px; font-weight: 700; white-space: nowrap; }
+      .cc .s { position: absolute; left: 36px; top: 206px; font-size: 30px; color: var(--onv); display: flex; gap: 12px; align-items: center; white-space: nowrap; }
+      .cc .s svg { width: 30px; height: 30px; color: var(--pri); }
+      .cc .w { position: absolute; left: 30px; top: 258px; width: 414px; height: 40px; }
+      .cc .k { position: absolute; left: 36px; top: 312px; font-size: 34px; color: var(--onv); }
+      .cc .a { position: absolute; right: 36px; top: 306px; font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .cc .btn { position: absolute; left: 36px; top: 390px; width: 402px; height: 104px; border-radius: 999px; background: var(--sel); color: var(--onsel); font-size: 44px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+      /* reportes */
+      .hero { position: absolute; left: 54px; top: 683px; width: 976px; height: 473px; border-radius: 110px; background: var(--pri); color: var(--onpri); overflow: hidden; }
+      .dash { position: absolute; left: 54px; width: 976px; height: 153px; border-radius: 76px; border: 3px dashed var(--onv); padding: 28px 40px; }
+      .cardbig { position: absolute; left: 54px; width: 976px; border-radius: 84px; background: var(--c); }
 
       /* navegación flotante */
-      #nav { position: absolute; left: 17px; bottom: 28px; width: 388px; height: 72px; z-index: 20; }
-      #cap { position: absolute; left: 0; top: 0; height: 72px; width: 312px; border-radius: 999px; background: var(--c-high); padding: 8px; display: flex; gap: 4px; box-shadow: 0 8px 22px rgba(0, 0, 0, .13); }
-      .tab { position: relative; height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 0; overflow: hidden; color: var(--onv); flex: none; }
-      .tab .bg { position: absolute; inset: 0; background: var(--sec-c); border-radius: 999px; opacity: 0; }
-      .tab svg, .tab .nm { position: relative; }
-      .tab .nm { font-size: 19px; font-weight: 700; color: var(--on-sec-c); white-space: nowrap; opacity: 0; max-width: 0; overflow: hidden; padding-left: 0; }
-      #fab { position: absolute; right: 0; top: 4px; width: 64px; height: 64px; border-radius: 18px; background: var(--pri); color: var(--on-pri); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(26, 115, 232, .4); }
-      #fab svg { width: 32px; height: 32px; stroke-width: 2.6; }
-      .dial { position: absolute; right: 22px; height: 58px; padding: 0 24px 0 18px; border-radius: 999px; background: var(--pri-c); color: var(--on-pri-c); display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; z-index: 19; opacity: 0; box-shadow: 0 6px 16px rgba(0, 0, 0, .12); }
-      #fade { position: absolute; left: 0; bottom: 0; width: 422px; height: 150px; background: linear-gradient(to bottom, rgba(0,0,0,0), var(--bg) 70%); z-index: 15; }
+      #nav { position: absolute; left: 0; top: 0; width: 1084px; height: 2412px; z-index: 20; pointer-events: none; }
+      #fade { position: absolute; left: 0; top: 2060px; width: 1084px; height: 352px; z-index: 15; background: linear-gradient(to bottom, rgba(0,0,0,0), var(--bg) 62%); }
+      #cap { position: absolute; left: 86px; top: 2170px; width: 754px; height: 138px; border-radius: 999px; background: var(--hi); padding: 15px; display: flex; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+      .tab { position: relative; height: 108px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 0; overflow: hidden; color: var(--onv); flex: none; }
+      .tab .bg { position: absolute; inset: 0; background: var(--pric); border-radius: 999px; opacity: 0; }
+      .tab .ic { position: relative; width: 56px; height: 56px; flex: none; display: block; }
+      .tab .ic .o, .tab .ic .fl { position: absolute; left: 0; top: 0; width: 56px; height: 56px; display: block; }
+      .tab .ic svg { position: absolute; left: 0; top: 0; width: 56px; height: 56px; }
+      .tab .nm { position: relative; font-size: 40px; font-weight: 600; color: var(--onpric); white-space: nowrap; opacity: 0; max-width: 0; overflow: hidden; padding-left: 0; }
+      #fab { position: absolute; left: 863px; top: 2170px; width: 137px; height: 137px; border-radius: 52px; background: var(--pri); color: var(--onpri); display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 40px rgba(0,0,0,.4); z-index: 21; }
+      #fab svg { width: 64px; height: 64px; stroke-width: 2.6; }
+      .dial { position: absolute; left: 520px; width: 480px; height: 124px; padding: 0 44px 0 40px; border-radius: 999px; background: var(--pric); color: var(--onpric); display: flex; align-items: center; gap: 26px; font-size: 44px; font-weight: 700; z-index: 19; opacity: 0; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+      .dial svg { width: 56px; height: 56px; }
+      #touch { position: absolute; left: 0; top: 0; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.34); z-index: 40; opacity: 0; }
 
       /* ---------- final ---------- */
       #outro { background: #0f141c; }
@@ -125,9 +171,9 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="32.8" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38.4" data-width="1920" data-height="1080">
       <!-- Fondo -->
-      <div id="bg" class="clip abs" data-start="0" data-duration="32.8" style="left:0;top:0;width:1920px;height:1080px;z-index:0">
+      <div id="bg" class="clip abs" data-start="0" data-duration="38.4" style="left:0;top:0;width:1920px;height:1080px;z-index:0">
         <div id="b1" class="blob"></div><div id="b2" class="blob"></div><div id="b3" class="blob"></div>
         <div id="b4" class="blob"></div><div id="b5" class="blob"></div>
       </div>
@@ -146,327 +192,417 @@
       </div>
 
       <!-- Texto lateral -->
-      <div id="txt" class="clip" data-start="4.2" data-duration="24.2" style="z-index:6">
-        <div id="t1" class="tb"><span class="eyebrow">Inicio</span><h1>Todo tu dinero, de un vistazo.</h1><p>Patrimonio, cuentas y gastos por categoría.</p></div>
-        <div id="t2" class="tb"><span class="eyebrow">Movimientos</span><h1>Listas que se sienten vivas.</h1><p>Esquinas segmentadas y un botón que se despliega.</p></div>
-        <div id="t3" class="tb"><span class="eyebrow">Gastos fijos y créditos</span><h1>Tus pagos, siempre a tiempo.</h1><p>Quincenas y créditos con progreso ondulado.</p></div>
-        <div id="t4" class="tb"><span class="eyebrow">Reportes</span><h1>Tus números, sin ruido.</h1><p>Balance del periodo, tasa de ahorro y gasto por categoría.</p></div>
-        <div id="t5" class="tb"><span class="eyebrow">Personalización</span><h1>Tu app, a tu medida.</h1><p>Claro, oscuro o AMOLED.</p>
+      <div id="txt" class="clip" data-start="4.2" data-duration="31.6" style="z-index:6">
+        <div id="t1" class="tb"><span class="eyebrow">Inicio</span><h1>Todo tu dinero, de un vistazo.</h1><p>Cuentas con acabado propio y la distribución del mes.</p></div>
+        <div id="t2" class="tb"><span class="eyebrow">Movimientos</span><h1>Listas que se sienten vivas.</h1><p>Desliza para eliminar y un botón que se despliega.</p></div>
+        <div id="t3" class="tb"><span class="eyebrow">Quincenas</span><h1>Planea cada quincena.</h1><p>Marca lo ejecutado y mira lo que te queda.</p></div>
+        <div id="t4" class="tb"><span class="eyebrow">Créditos</span><h1>Compras a meses, bajo control.</h1><p>Progreso ondulado y un toque para pagar el mes.</p></div>
+        <div id="t5" class="tb"><span class="eyebrow">Reportes</span><h1>Tus números, sin ruido.</h1><p>Balance, ahorro y gasto mes a mes.</p></div>
+        <div id="t6" class="tb"><span class="eyebrow">Personalización</span><h1>Tu app, a tu medida.</h1><p>Tema y color a tu gusto.</p>
           <div class="chips"><div class="chip" id="ch1"><div class="sel"></div><b>Claro</b></div><div class="chip" id="ch2"><div class="sel"></div><b>Oscuro</b></div><div class="chip" id="ch3"><div class="sel"></div><b>AMOLED</b></div></div></div>
       </div>
-      <div id="m3e" class="clip" data-start="4.2" data-duration="24.2" style="z-index:6"><div id="m3eShape"></div><span>Material 3 Expressive</span></div>
+      <div id="m3e" class="clip" data-start="4.2" data-duration="31.6" style="z-index:6"><div id="m3eShape"></div><span>Material 3 Expressive</span></div>
 
       <!-- Teléfono -->
-      <div id="phoneWrap" class="clip" data-start="4.2" data-duration="25.4" style="z-index:8">
+      <div id="phoneWrap" class="clip" data-start="4.2" data-duration="31.4" style="z-index:8">
         <div class="phone" id="phone">
           <div class="screen">
-            <div style="position:absolute;left:0;top:0;width:422px;height:46px;background:var(--bg);z-index:22"></div><div class="cam"></div><div class="sbar">9:41</div>
-
-            <!-- Inicio -->
-            <div class="page" id="pHome" style="opacity:1">
-              <div class="scroll" id="homeScroll">
-                <div class="pad row" style="position:absolute;left:0;top:52px;width:422px;justify-content:space-between"><div class="h1">Inicio</div>
-                  <div class="row" style="gap:10px"><div class="row" style="padding:0 18px;height:50px;border-radius:999px;background:var(--c-high);font-size:19px;font-weight:700">nov 2026 ▾</div><div class="iconbtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div></div></div>
-                <div class="card" id="hero" style="left:20px;top:124px;width:382px;height:196px;border-radius:30px;background:var(--pri-c);color:var(--on-pri-c);padding:24px">
-                  <div class="lbl" style="color:var(--on-pri-c)">Patrimonio total</div>
-                  <div class="money" id="netw" style="font-size:58px;margin-top:6px;letter-spacing:-1px">$0.00</div>
-                  <div class="row" style="margin-top:12px;gap:8px;display:inline-flex;padding:7px 16px;border-radius:999px;background:var(--bg);font-size:19px;font-weight:700;color:var(--inc)"><svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span class="tnum">+4.2% este mes</span></div>
-                </div>
-                <div class="card" id="cIn" style="left:20px;top:330px;width:187px;height:112px;border-radius:24px;background:var(--c-high);padding:16px 18px">
-                  <div class="row lbl" style="gap:6px"><svg class="i inc" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Ingresos</div>
-                  <div class="money inc" id="vIn" style="font-size:30px;margin-top:8px">+$0</div></div>
-                <div class="card" id="cEx" style="left:215px;top:330px;width:187px;height:112px;border-radius:24px;background:var(--c-high);padding:16px 18px">
-                  <div class="row lbl" style="gap:6px"><svg class="i exp" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Gastos</div>
-                  <div class="money exp" id="vEx" style="font-size:30px;margin-top:8px">-$0</div></div>
-                <div class="sec abs" style="left:24px;top:470px">Tus cuentas</div>
-                <div class="abs" id="accRow" data-layout-allow-overflow style="left:0;top:512px;width:900px;height:132px">
-                  <div class="card" style="left:20px;top:0;width:230px;height:132px;border-radius:26px;background:var(--c-high);padding:18px 20px"><div class="lbl">Nómina</div><div class="money" style="font-size:31px;margin-top:20px">$21,300.00</div></div>
-                  <div class="card" style="left:258px;top:0;width:230px;height:132px;border-radius:26px;background:var(--sec-c);padding:18px 20px"><div class="lbl" style="color:var(--on-sec-c)">Ahorro</div><div class="money" style="font-size:31px;margin-top:20px;color:var(--on-sec-c)">$18,950.00</div></div>
-                  <div class="card" style="left:496px;top:0;width:230px;height:132px;border-radius:26px;background:var(--c-high);padding:18px 20px"><div class="lbl">Tarjeta</div><div class="money exp" style="font-size:31px;margin-top:20px">-$4,200.00</div></div>
-                </div>
-                <div class="sec abs" style="left:24px;top:672px">Gasto por categoría</div>
-                <div class="card" style="left:20px;top:714px;width:382px;height:200px;border-radius:28px;background:var(--c-low);padding:20px">
-                  <svg id="donut" width="160" height="160" viewBox="0 0 120 120" style="position:absolute;left:20px;top:20px">
-                    <circle cx="60" cy="60" r="46" fill="none" stroke="var(--c-highest)" stroke-width="16" />
-                    <circle class="seg" cx="60" cy="60" r="46" fill="none" stroke="var(--pri)" stroke-width="16" stroke-linecap="butt" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)" data-len="38" data-off="0"/>
-                    <circle class="seg" cx="60" cy="60" r="46" fill="none" stroke="var(--ter)" stroke-width="16" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="-40" transform="rotate(-90 60 60)" data-len="25" data-off="-40"/>
-                    <circle class="seg" cx="60" cy="60" r="46" fill="none" stroke="#7a8aa6" stroke-width="16" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="-67" transform="rotate(-90 60 60)" data-len="16" data-off="-67"/>
-                  </svg>
-                  <div style="position:absolute;left:200px;top:30px;font-size:21px;line-height:2.05;font-weight:700">
-                    <div class="row" style="gap:10px"><i style="width:16px;height:16px;border-radius:50%;background:var(--pri);display:block"></i>Vivienda</div>
-                    <div class="row" style="gap:10px"><i style="width:16px;height:16px;border-radius:50%;background:var(--ter);display:block"></i>Comida</div>
-                    <div class="row" style="gap:10px"><i style="width:16px;height:16px;border-radius:50%;background:#7a8aa6;display:block"></i>Transporte</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Movimientos -->
-            <div class="page" id="pMov">
-              <div class="abs h1" style="left:24px;top:52px">Movimientos</div>
-              <div class="abs row" style="left:20px;top:116px;width:382px;height:58px;border-radius:999px;background:var(--c-high);padding:0 20px;gap:12px;color:var(--onv);font-size:21px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar movimientos</div>
-              <div class="abs row" style="left:20px;top:188px;gap:7px;font-size:18px;font-weight:700">
-                <div style="padding:9px 15px;border-radius:999px;background:var(--sec-c);color:var(--on-sec-c)">Todos</div>
-                <div style="padding:9px 15px;border-radius:999px;background:var(--c-high)">Gastos</div>
-                <div style="padding:9px 15px;border-radius:999px;background:var(--c-high)">Ingresos</div>
-                <div style="padding:9px 15px;border-radius:999px;background:var(--c-high)">Transf.</div></div>
-              <div class="grp" style="top:246px">Hoy</div>
-              <div class="mrow r1" style="top:278px;border-radius:24px 24px 4px 4px"><div class="ic exp"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div><div class="t">Supermercado</div><div class="s">Tarjeta</div></div><div class="a exp">-$842.30</div></div>
-              <div class="mrow r2" style="top:366px;border-radius:4px"><div class="ic inc"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></div><div><div class="t">Nómina</div><div class="s">Cuenta nómina</div></div><div class="a inc">+$18,500.00</div></div>
-              <div class="mrow r3" style="top:454px;border-radius:4px"><div class="ic trf"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14M15 4l4 4-4 4M19 16H5M9 12l-4 4 4 4"/></svg></div><div><div class="t">A ahorro</div><div class="s">Transferencia</div></div><div class="a trf">$2,000.00</div></div>
-              <div class="mrow r4" style="top:542px;border-radius:4px 4px 24px 24px"><div class="ic exp"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div><div class="t">Café y pan</div><div class="s">Efectivo</div></div><div class="a exp">-$96.00</div></div>
-              <div class="grp" style="top:644px">Ayer</div>
-              <div class="mrow r5" style="top:676px;border-radius:24px 24px 4px 4px"><div class="ic exp"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div><div class="t">Gasolina</div><div class="s">Tarjeta</div></div><div class="a exp">-$620.00</div></div>
-              <div class="mrow r6" style="top:764px;border-radius:4px 4px 24px 24px"><div class="ic exp"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div><div class="t">Streaming</div><div class="s">Tarjeta</div></div><div class="a exp">-$219.00</div></div>
-            </div>
-
-            <!-- Gastos fijos y créditos -->
-            <div class="page" id="pFix">
-              <div class="abs row" style="left:20px;top:52px;gap:14px"><div class="iconbtn"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div><div class="h1" style="font-size:34px;line-height:1">Gastos fijos</div><div class="lbl" style="margin-top:4px">1.ª quincena · noviembre</div></div></div>
-              <div class="card" style="left:20px;top:128px;width:382px;height:170px;border-radius:28px;background:var(--pri-c);color:var(--on-pri-c);padding:22px 24px">
-                <div class="lbl" style="color:var(--on-pri-c)">Disponible</div>
-                <div class="money" id="avail" style="font-size:44px;margin-top:2px">$3,240.00</div>
-                <svg width="334" height="26" viewBox="0 0 334 26" style="position:absolute;left:24px;top:108px;overflow:visible">
-                  <line x1="0" y1="13" x2="334" y2="13" stroke="var(--on-pri-c)" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>
-                  <path class="wave" id="wv1" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0.6" data-w="334" data-y="13" data-amp="5"/>
-                </svg>
-                <div class="lbl tnum" id="pct" style="position:absolute;right:24px;top:22px;font-weight:700;color:var(--on-pri-c)">40% ejecutado</div>
-              </div>
-              <div class="part" id="pa1" style="left:20px;top:312px"><div class="t">Renta</div><div class="a exp">-$7,500</div><div class="cbx"><div class="fill"></div><svg viewBox="0 0 26 26"><path d="M5 13.5l5 5 11-11" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div></div>
-              <div class="part" id="pa2" style="left:215px;top:312px"><div class="t">Internet</div><div class="a exp">-$480</div><div class="cbx"><div class="fill"></div><svg viewBox="0 0 26 26"><path d="M5 13.5l5 5 11-11" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div></div>
-              <div class="part" id="pa3" style="left:20px;top:448px"><div class="t">Nómina</div><div class="a inc">+$9,250</div><div class="cbx"><div class="fill"></div><svg viewBox="0 0 26 26"><path d="M5 13.5l5 5 11-11" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div></div>
-              <div class="part" id="pa4" style="left:215px;top:448px"><div class="t">Reembolso</div><div class="a inc">+$350</div><div class="cbx"><div class="fill"></div><svg viewBox="0 0 26 26"><path d="M5 13.5l5 5 11-11" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div></div>
-              <div class="sec abs" style="left:24px;top:604px">Créditos</div>
-              <div class="card" id="credit" style="left:20px;top:646px;width:382px;height:150px;border-radius:28px;background:var(--c-low);padding:20px 24px">
-                <div class="row" style="justify-content:space-between"><div style="font-size:23px;font-weight:700">Laptop</div><div class="lbl tnum" style="font-weight:700">8 de 12</div></div>
-                <div class="lbl" style="margin-top:2px">Próximo pago · 20 nov</div>
-                <svg width="334" height="26" viewBox="0 0 334 26" style="position:absolute;left:24px;top:98px;overflow:visible">
-                  <line x1="0" y1="13" x2="334" y2="13" stroke="var(--c-highest)" stroke-width="7" stroke-linecap="round"/>
-                  <path class="wave" id="wv2" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" data-w="334" data-y="13" data-amp="5"/>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Reportes -->
-            <div class="page" id="pRep">
-              <div class="abs row" style="left:20px;top:52px;gap:14px"><div class="iconbtn"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div class="h1" style="font-size:34px">Reportes</div></div>
-              <div class="card" style="left:20px;top:128px;width:382px;height:150px;border-radius:28px;background:var(--pri-c);color:var(--on-pri-c);padding:22px 24px">
-                <div class="lbl" style="color:var(--on-pri-c)">Balance del periodo</div>
-                <div class="money" id="bal" style="font-size:46px;margin-top:2px">+$0.00</div>
-                <div class="row" style="position:absolute;left:24px;bottom:18px;padding:6px 16px;border-radius:999px;background:var(--bg);font-size:18px;font-weight:700;color:var(--inc);gap:6px"><svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span class="tnum" id="rate">0% tasa de ahorro</span></div>
-              </div>
-              <div class="card" style="left:20px;top:292px;width:382px;height:330px;border-radius:28px;background:var(--c-low);padding:20px 22px">
-                <div class="sec" style="font-size:22px">Ingresos contra gastos</div>
-                <div id="bars" style="position:absolute;left:22px;top:66px;width:338px;height:200px;display:flex;align-items:flex-end;justify-content:space-between"></div>
-                <div id="mon" style="position:absolute;left:22px;top:276px;width:338px;display:flex;justify-content:space-between;font-size:17px;color:var(--onv);font-weight:700"><span>jun</span><span>jul</span><span>ago</span><span>sep</span><span>oct</span><span>nov</span></div>
-              </div>
-              <div class="sec abs" style="left:24px;top:644px">Por categoría</div>
-              <div class="card" style="left:20px;top:686px;width:382px;height:150px;border-radius:28px;background:var(--c-high);padding:18px 22px">
-                <div class="lbl row" style="justify-content:space-between;font-weight:700"><span>Vivienda</span><span class="tnum">38%</span></div>
-                <div style="margin-top:7px;height:14px;border-radius:999px;background:var(--c-highest)"><div class="cb" style="height:14px;width:38%;border-radius:999px;background:var(--pri)"></div></div>
-                <div class="lbl row" style="justify-content:space-between;font-weight:700;margin-top:16px"><span>Comida</span><span class="tnum">25%</span></div>
-                <div style="margin-top:7px;height:14px;border-radius:999px;background:var(--c-highest)"><div class="cb" style="height:14px;width:25%;border-radius:999px;background:var(--ter)"></div></div>
-              </div>
-            </div>
-
-            <!-- Barra flotante + FAB -->
-            <div id="fade"></div>
-            <div class="dial" data-layout-allow-overlap id="d3" style="bottom:252px"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14M15 4l4 4-4 4M19 16H5M9 12l-4 4 4 4"/></svg>Transferencia</div>
-            <div class="dial" data-layout-allow-overlap id="d2" style="bottom:182px"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Ingreso</div>
-            <div class="dial" data-layout-allow-overlap id="d1" style="bottom:112px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Gasto</div>
-            <div id="nav">
-              <div id="cap">
-                <div class="tab" id="tab1" style="width:160px"><div class="bg" style="opacity:1"></div><svg class="i" viewBox="0 0 24 24" style="color:var(--on-sec-c)"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span class="nm" style="opacity:1;max-width:110px;padding-left:8px">Inicio</span></div>
-                <div class="tab" id="tab2" style="width:64px"><div class="bg"></div><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg><span class="nm">Movimientos</span></div>
-                <div class="tab" id="tab3" style="width:64px"><div class="bg"></div><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg><span class="nm">Extras</span></div>
-              </div>
-              <div id="fab"><svg class="i" id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
-            </div>
+            <div class="cam"></div><div class="sbar" data-layout-allow-overlap>9:41</div>
+            <div id="z"></div>
           </div>
         </div>
       </div>
 
       <!-- Cierre -->
-      <div id="outro" class="clip abs" data-start="28.6" data-duration="4.2" style="left:0;top:0;width:1920px;height:1080px;z-index:12">
+      <div id="outro" class="clip abs" data-start="34.6" data-duration="3.8" style="left:0;top:0;width:1920px;height:1080px;z-index:12">
         <div class="in" id="outroIn">
           <div id="coin2"><div class="disc"></div>
             <svg width="260" height="260" viewBox="0 0 108 108"><g transform="translate(54 54) scale(1.7) translate(-54 -54)"><path d="M 44,62 V 50 C 44,44.5 54,44.5 54,50 V 62 M 54,50 C 54,44.5 64,44.5 64,50 V 62" fill="none" stroke="#1A73E8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
           <div id="o-word">Minicash</div>
           <div id="o-sub">Finanzas personales para Android</div>
-          <div id="o-pills"><div>Sin cuentas</div><div>Sin servidores</div><div>100 % en tu dispositivo</div></div>
+          <div id="o-pills"><div>Sin cuentas</div><div>Sin servidores</div><div>Español e inglés</div><div>100 % en tu dispositivo</div></div>
         </div>
       </div>
 
-      <audio id="music" src="assets/music.mp3" data-start="0" data-duration="32.8" data-volume="0.85" data-fade-out="2.5"></audio>
+      <audio id="music" src="assets/music.mp3" data-start="0" data-duration="38.4" data-volume="0.85" data-fade-out="3"></audio>
     </div>
 
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
       const E = { pop: "back.out(1.7)", spr: "elastic.out(1, 0.62)", out: "expo.out", soft: "power3.out" };
-      const money = (v, p = "$") => p + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const $ = (s) => document.querySelector(s);
-      function count(id, a, b, at, dur, fmt) {
-        const o = { v: a };
-        tl.to(o, { v: b, duration: dur, ease: "power3.out", onUpdate() { $(id).textContent = fmt(o.v); } }, at);
+      const fmtN = (v, d = 2) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+      // monto con centavos pequeños: "$6,730" + ".30"
+      const mny = (v, sign = "") => { const a = Math.abs(v), s = fmtN(a).split("."); return `${sign}$${s[0]}<span class="c">.${s[1]}</span>`; };
+
+      /* ---------- íconos ---------- */
+      const I = {
+        stats: '<svg class="f" viewBox="0 0 24 24"><path d="M4 11h4v9H4zM10 4h4v16h-4zM16 14h4v6h-4z"/></svg>',
+        gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>',
+        copy: '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+        search: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2.6"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+        filter: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
+        back: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>',
+        chevL: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M15 5l-7 7 7 7"/></svg>',
+        chevR: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M9 5l7 7-7 7"/></svg>',
+        trash: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+        bell: '<svg class="f" viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>',
+        check: '<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1 1"/></svg>',
+        plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+        down: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+        up: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+        trf: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M5 8h14M15 4l4 4-4 4M19 16H5M9 12l-4 4 4 4"/></svg>',
+        home: '<svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
+        homeF: '<svg class="f" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
+        rec: '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></svg>',
+        recF: '<svg class="f" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6v1.6H9zM9 11.5h6v1.6H9z" fill-rule="evenodd"/></svg>',
+        pie: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5M12 12l-6 6"/></svg>',
+        pieF: '<svg class="f" viewBox="0 0 24 24"><path d="M11 3.1V13h9.9A9 9 0 0 0 11 3.1zM9.5 4.6A8.5 8.5 0 1 0 19.4 14.5H9.5z"/></svg>',
+        card: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="M3 10h18"/></svg>',
+        cardF: '<svg class="f" viewBox="0 0 24 24"><path d="M3 8a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 8v1H3zM3 11h18v5.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></svg>',
+        wallet: '<svg class="f" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12v2H6v1h13a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm12 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',
+        cash: '<svg class="f" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z" fill-rule="evenodd"/></svg>',
+        spark: '<svg class="f" viewBox="0 0 24 24"><path d="M9 3l1.6 4.4L15 9l-4.4 1.6L9 15l-1.6-4.4L3 9l4.4-1.6zM17.5 11l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>',
+      };
+      const NAV = ["home", "rec", "pie", "card"], NAVF = ["homeF", "recF", "pieF", "cardF"], NAVN = ["Inicio", "Movimientos", "Quincenas", "Créditos"];
+
+      /* galleta M3E (círculo festoneado) */
+      function cookiePath(lobes, amp) {
+        let d = "";
+        for (let k = 0; k <= 96; k++) {
+          const th = (k / 96) * Math.PI * 2, r = 46 * (1 + amp * Math.cos(lobes * th)) / (1 + amp);
+          d += (k ? "L" : "M") + (50 + r * Math.cos(th)).toFixed(2) + "," + (50 + r * Math.sin(th)).toFixed(2);
+        }
+        return d + "Z";
       }
-      // trazos ondulados
-      document.querySelectorAll(".wave").forEach((p) => {
-        const w = +p.dataset.w, y = +p.dataset.y, a = +p.dataset.amp, wl = 30; let d = "";
-        for (let x = 0; x <= w; x += 2) d += (x ? "L" : "M") + x + "," + (y + a * Math.sin((2 * Math.PI * x) / wl)).toFixed(2);
-        p.setAttribute("d", d);
-      });
-      // barras de reportes
-      const data = [[62, 44], [70, 52], [58, 49], [74, 47], [68, 55], [84, 54]];
-      const barsEl = $("#bars");
-      data.forEach(([i, g], k) => {
-        const c = document.createElement("div");
-        c.style.cssText = "display:flex;gap:5px;align-items:flex-end;height:200px";
-        c.innerHTML = `<div class="bar" style="width:20px;height:${i * 2.3}px;border-radius:10px 10px 4px 4px;background:var(--pri)"></div><div class="bar" style="width:20px;height:${g * 2.3}px;border-radius:10px 10px 4px 4px;background:var(--ter)"></div>`;
-        barsEl.appendChild(c);
-      });
+      const CK = cookiePath(9, 0.07), CK2 = cookiePath(12, 0.05);
+      const cookie = (size, bg, fg, glyph, left, top, extra = "") =>
+        `<div class="cookie" style="left:${left}px;top:${top}px;width:${size}px;height:${size}px;color:${fg};${extra}"><svg class="k" viewBox="0 0 100 100"><path d="${CK}" fill="${bg}"/></svg><span class="gw">${glyph}</span></div>`;
+
+      /* onda de progreso */
+      function wave(w, amp, wl, y) { let d = ""; for (let x = 0; x <= w; x += 3) d += (x ? "L" : "M") + x + "," + (y + amp * Math.sin((2 * Math.PI * x) / wl)).toFixed(2); return d; }
+      const waveSvg = (id, w, frac, color = "var(--sel)") =>
+        `<svg class="w" id="${id}" width="${w}" height="40" viewBox="0 0 ${w} 40" style="overflow:visible"><path d="${wave(w, 9, 78, 20)}" fill="none" stroke="var(--hst)" stroke-width="9" stroke-linecap="round" opacity=".9"/><path class="wp" d="${wave(w, 9, 78, 20)}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="${frac} 1"/></svg>`;
+
+      const header = (title, btns, top = 221) => `<div class="ttl" style="top:${top + 12}px">${title}</div>` + btns;
+      const BTN_STATS = `<div class="cbtn" style="left:799px;top:221px">${I.stats}</div>`;
+      const BTN_GEAR = `<div class="cbtn" style="left:936px;top:221px">${I.gear}</div>`;
+      const selector = (top, id) => `<div class="selbar" id="${id}" style="top:${top}px"><div class="yr">2026 ▾</div>
+        <div class="abs" style="left:263px;top:0">${I.chevL.replace("<svg", '<svg style="width:48px;height:48px;position:absolute;top:44px;left:0"')}</div>
+        <div class="mo" style="left:362px">Nov</div><div class="mo on" style="left:519px">Dic</div><div class="mo" style="left:677px">Ene</div>
+        <div class="abs" style="left:875px;top:0">${I.chevR.replace("<svg", '<svg style="width:48px;height:48px;position:absolute;top:44px;left:0"')}</div></div>`;
+
+      const Z = $("#z");
+      /* ===== INICIO ===== */
+      const seg = [["#f28b82", 40], ["#fdd663", 24], ["#81c995", 16], ["#8ab4f8", 12], ["#c58af9", 8]];
+      const leg = [["Vivienda", 7500, 40], ["Despensa", 4500, 24], ["Transporte", 3000, 16], ["Ocio", 2250, 12]];
+      Z.insertAdjacentHTML("beforeend", `
+      <div class="pg" id="pHome" style="opacity:1"><div class="abs" id="homeScroll" style="left:0;top:0;width:1084px;height:3200px">
+        <div class="abs" style="left:54px;top:218px;font-size:66px;line-height:70px;font-weight:700;letter-spacing:-1px">Hola, Ana</div>
+        <div class="abs" style="left:54px;top:290px;font-size:36px;line-height:46px;color:var(--onv);font-weight:400">Domingo 13 de diciembre</div>
+        ${BTN_STATS}${BTN_GEAR}
+        <div class="abs" id="strip" style="left:54px;top:420px;width:976px;height:168px;border-radius:999px;background:var(--pri);color:var(--onpri)">
+          <div class="abs" style="left:58px;top:56px;width:62px;height:62px">${I.wallet}</div>
+          <div class="abs" style="left:143px;top:36px;font-size:38px;line-height:46px;font-weight:700">Patrimonio</div>
+          <div class="abs" style="left:143px;top:84px;font-size:28px;line-height:36px;font-weight:400">Suma de tus 3 cuentas</div>
+          <div class="abs" id="netw" style="right:62px;top:42px;font-size:56px;line-height:84px;font-weight:700;font-variant-numeric:tabular-nums">$0.00</div></div>
+        <div class="sec" style="top:672px">Mis cuentas</div>
+        <div class="abs" id="accRow" style="left:54px;top:763px;width:2600px;height:399px">
+          <div class="acc" id="a1" style="left:0;background:#1f4d3a;color:#c9f0d6;border:6px dashed #5fae80">
+            <div class="n">Efectivo</div><div class="s">Efectivo</div>
+            <div class="abs" style="right:44px;top:44px;width:76px;height:76px;color:#86d4a0">${I.cash}</div>
+            <div class="abs" style="left:480px;top:48px;font-size:380px;font-weight:700;line-height:300px;color:#2a6a4c;opacity:.7">$</div>
+            <div class="m">${mny(1250)}</div></div>
+          <div class="acc" id="a2" style="left:756px;background:#2a3566;color:#dfe5ff">
+            <div class="n">Débito</div><div class="s">Cuenta de débito</div>
+            <div class="abs" style="left:48px;top:178px;width:92px;height:68px;border-radius:14px;background:linear-gradient(135deg,#f6d77a,#c9a640)"></div>
+            <div class="abs" style="left:520px;top:210px;width:340px;height:340px;border-radius:50%;background:#3b4880;opacity:.6"></div>
+            <div class="m">${mny(8420.5)}</div></div>
+          <div class="acc" id="a3" style="left:1512px;background:#4a2335;color:#ffd9e2;border:6px solid #b8607f">
+            <div class="n">Tarjeta</div><div class="s">Crédito</div>
+            <div class="abs" style="right:44px;top:50px;padding:10px 26px;border-radius:999px;background:#b8607f;color:#2a0f1b;font-size:30px;font-weight:700">A pagar</div>
+            <div class="m">${mny(3180)}</div></div>
+        </div>
+        <div class="sec" style="top:1247px">Distribución del mes</div>
+        ${selector(1327, "selH")}
+        <div class="abs" style="left:54px;top:1484px;width:976px;height:1000px;border-radius:84px;background:var(--low)">
+          <div class="abs" style="left:41px;top:52px;width:444px;height:105px;border-radius:999px;background:var(--sel);color:var(--onsel);font-size:42px;font-weight:700;display:flex;align-items:center;justify-content:center">Gastos</div>
+          <div class="abs" style="left:530px;top:52px;width:404px;height:105px;display:flex;align-items:center;justify-content:center;font-size:42px;color:var(--onv)">Ingresos</div>
+          <div class="abs" style="left:42px;top:196px;font-size:32px;color:var(--onv)">Total gastado</div>
+          <div class="abs" id="tot" style="left:42px;top:226px;font-size:80px;line-height:96px;font-weight:700;font-variant-numeric:tabular-nums">$0.00</div>
+          <div class="abs" id="sbar" style="left:42px;top:384px;width:894px;height:89px;display:flex;gap:8px"></div>
+          <div class="abs" id="legend" style="left:42px;top:520px;width:894px"></div></div>
+      </div></div>`);
+      $("#sbar").innerHTML = seg.map(([c, p]) => `<div class="sg" style="width:${p}%;height:89px;border-radius:44px;background:${c};flex:none"></div>`).join("");
+      $("#legend").innerHTML = leg.map(([n, v, p], i) => `<div class="lg" style="position:absolute;left:${(i % 2) * 456}px;top:${Math.floor(i / 2) * 118}px;display:flex;gap:26px"><i style="margin-top:16px;width:34px;height:34px;border-radius:50%;background:${seg[i][0]};display:block"></i><div><div style="font-size:42px;line-height:50px;font-weight:600">${n}</div><div style="font-size:30px;color:var(--onv)">$${fmtN(v)} · ${p} %</div></div></div>`).join("");
+
+      /* ===== MOVIMIENTOS ===== */
+      const row = (id, top, t, s, v, type) => {
+        const m = { exp: ["var(--errc)", "var(--errg)", I.down, "neg", "- "], inc: ["var(--incc)", "var(--incg)", I.up, "pos", "+ "] }[type];
+        return `<div class="rowc" id="${id}" style="top:${top}px"><div class="trash">${I.trash}</div><div class="rowin" id="${id}i">${cookie(100, m[0], m[1], m[2], 43, 43)}<div class="tx"><div class="t">${t}</div><div class="s">${s}</div></div><div class="a ${m[3]}">${m[4]}${mny(v)}</div></div></div>`;
+      };
+      const dh = (id, top, a, b, cls) => `<div class="dh" id="${id}" style="top:${top}px"><span>${a}</span><span class="${cls}" style="font-variant-numeric:tabular-nums">${b}</span></div>`;
+      Z.insertAdjacentHTML("beforeend", `
+      <div class="pg" id="pMov">
+        ${header("Movimientos", BTN_STATS + BTN_GEAR)}
+        <div class="abs" style="left:75px;top:418px;font-size:42px;line-height:50px;color:var(--onv);font-weight:600">Diciembre 2026</div>
+        <div class="cbtn lg" style="left:758px;top:379px">${I.search}</div><div class="cbtn lg" style="left:905px;top:379px">${I.filter}</div>
+        ${selector(567, "selM")}
+        <div class="pill" id="pBal" style="left:54px;top:736px;width:311px;height:143px"><div class="v">+ ${mny(5250)}</div><div class="l">Balance</div></div>
+        <div class="pill" id="pIn" style="left:387px;top:736px;width:311px;height:143px"><div class="fillbar" style="width:46%"></div><div class="v pos">+ ${mny(24000)}</div><div class="l">Ingresos</div></div>
+        <div class="pill" id="pEx" style="left:720px;top:736px;width:311px;height:143px"><div class="fillbar" style="width:70%"></div><div class="v neg">- ${mny(18750)}</div><div class="l">Gastos</div></div>
+        ${dh("dh1", 905, "Hoy, 13 de diciembre", mny(342.5, "- "), "neg")}
+        ${row("r1", 1003, "Supermercado", "18:20 · Débito • Despensa", 342.5, "exp")}
+        ${dh("dh2", 1230, "Ayer, 12 de diciembre", mny(12320, "+ "), "pos")}
+        ${row("r2", 1328, "Nómina", "09:00 · Débito • Sueldo", 12500, "inc")}
+        ${row("r3", 1525, "Cena con amigos", "21:05 · Efectivo • Ocio", 180, "exp")}
+        ${dh("dh3", 1752, "Viernes, 11 de diciembre", mny(620, "- "), "neg")}
+        ${row("r4", 1850, "Gasolina", "16:40 · Tarjeta • Transporte", 620, "exp")}
+      </div>`);
+
+      /* ===== QUINCENAS ===== */
+      const qcard = (id, x, y, t, s, v, type, done) => {
+        const col = type === "inc" ? "pos" : "neg", sg = type === "inc" ? "+ " : "- ";
+        return `<div class="qc" id="${id}" style="left:${x}px;top:${y}px"><div class="bg" style="opacity:${done ? 1 : 0}"></div><div class="t">${t}</div><div class="s">${s}</div>
+          <div class="a ${col}">${sg}${mny(v)}</div>
+          <div class="badge" style="color:var(--onsel)"><svg class="k" viewBox="0 0 100 100"><path class="kp" d="${CK2}" fill="${done ? "var(--sel)" : "var(--hst)"}"/></svg>${I.check.replace('stroke-dasharray="1 1"', `stroke-dasharray="1 1" stroke-dashoffset="${done ? 0 : 1}"`)}</div></div>`;
+      };
+      Z.insertAdjacentHTML("beforeend", `
+      <div class="pg" id="pQ">
+        ${header("Quincenas", `<div class="cbtn" style="left:662px;top:221px">${I.copy}</div>` + BTN_STATS + BTN_GEAR)}
+        <div class="selbar" style="top:390px;height:135px"><div class="abs" style="left:56px;top:0">${I.chevL.replace("<svg", '<svg style="width:48px;height:48px;position:absolute;top:44px;left:0"')}</div>
+          <div class="abs" style="left:0;top:0;width:700px;height:135px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:600;padding-left:50px">Diciembre 2026</div>
+          <div class="abs" style="left:600px;top:0">${I.chevR.replace("<svg", '<svg style="width:48px;height:48px;position:absolute;top:44px;left:0"')}</div>
+          <div class="abs" style="left:700px;top:0;width:120px;height:135px;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--onv)">1ª</div>
+          <div class="abs" style="left:835px;top:15px;width:126px;height:105px;border-radius:999px;background:var(--pric);color:var(--onpric);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700">2ª</div></div>
+        <div class="pill" id="qHero" style="left:54px;top:600px;width:976px;height:180px;background:var(--hi)"><div class="fillbar" id="qFill" style="width:100%;background:var(--pric);opacity:.85"></div><div class="v pos" style="font-size:66px;line-height:80px">+ ${mny(2020)}</div><div class="l" id="qPaid" style="color:var(--on)">Disponible · 77% pagado</div></div>
+        <div class="pill" style="left:54px;top:802px;width:315px;height:156px"><div class="v pos" style="font-size:46px">+$12.5k</div><div class="l">Ingresos</div></div>
+        <div class="pill" style="left:385px;top:802px;width:315px;height:156px"><div class="v pos" style="font-size:46px">+$1.4k</div><div class="l">Reembolsos</div></div>
+        <div class="pill" style="left:716px;top:802px;width:315px;height:156px"><div class="v neg" style="font-size:46px">-$11.8k</div><div class="l">Gastos</div></div>
+        ${qcard("q1", 54, 979, "Quincena", "Ingreso • 15/12", 12500, "inc", true)}
+        ${qcard("q2", 554, 979, "Renta", "Gasto • 01/12", 7500, "exp", true)}
+        ${qcard("q3", 54, 1242, "Viáticos", "Reembolso • 10/12", 1350, "inc", true)}
+        ${qcard("q4", 554, 1242, "Internet", "Gasto • 05/12", 480, "exp", true)}
+        ${qcard("q5", 54, 1505, "Tarjeta BBVA", "Gasto • 12/12", 2100, "exp", false)}
+        ${qcard("q6", 554, 1505, "Luz", "Gasto • 14/12", 620, "exp", false)}
+        ${qcard("q7", 54, 1768, "Gimnasio", "Gasto • 08/12", 450, "exp", true)}
+        ${qcard("q8", 554, 1768, "Seguro", "Gasto • 11/12", 680, "exp", true)}
+      </div>`);
+
+      /* ===== CRÉDITOS ===== */
+      const cc = (id, x, y, ic, icbg, name, bank, k, pct, amt, frac) =>
+        `<div class="cc" id="${id}" style="left:${x}px;top:${y}px"><div class="ic" style="background:${icbg};color:${ic}">${I.card}</div><div class="pc" id="${id}p">${pct}%</div>
+         <div class="n">${name}</div><div class="s">${I.bell}<span>${bank} • pago 20 dic</span></div>${waveSvg(id + "w", 414, frac)}
+         <div class="k" id="${id}k">${k}</div><div class="a">${mny(amt)}</div><div class="btn" id="${id}b">Pagar mes</div></div>`;
+      Z.insertAdjacentHTML("beforeend", `
+      <div class="pg" id="pC">
+        ${header("Créditos", BTN_STATS + BTN_GEAR)}
+        <div class="pill" style="left:54px;top:400px;width:404px;height:160px"><div class="v" style="font-size:48px">${mny(22350)}</div><div class="l">Deuda pendiente</div></div>
+        <div class="pill" style="left:480px;top:400px;width:404px;height:160px"><div class="v" style="font-size:48px">${mny(5060.5)}</div><div class="l">Mensual · 6 activos</div></div>
+        <div class="cbtn lg" style="left:905px;top:417px;width:126px;height:126px">${I.filter}</div>
+        ${cc("c1", 54, 645, "#6aa6ff", "#12306b", "Laptop", "BBVA", "9 de 12", 75, 1450, 0.75)}
+        ${cc("c2", 556, 645, "#c58af9", "#35204f", "Sillón", "Nu", "4 de 6", 66, 890, 0.66)}
+        ${cc("c3", 54, 1216, "#6aa6ff", "#12306b", "Teléfono", "BBVA", "3 de 12", 25, 720.5, 0.25)}
+        ${cc("c4", 556, 1216, "#f28b82", "#5a1f1f", "Refrigerador", "LikeU", "1 de 18", 6, 1100, 0.06)}
+        ${cc("c5", 54, 1787, "#fdd663", "#4a3d12", "Escritorio", "Mercado Crédito", "2 de 6", 33, 380, 0.33)}
+        ${cc("c6", 556, 1787, "#6aa6ff", "#12306b", "Bicicleta", "BBVA", "5 de 10", 50, 520, 0.5)}
+      </div>`);
+
+      /* ===== REPORTES ===== */
+      const mon = ["jun", "jul", "ago", "sep", "oct", "nov"], inc6 = [22, 24.5, 21, 27, 29, 23], exp6 = [20, 22, 24, 23.5, 24, 21];
+      Z.insertAdjacentHTML("beforeend", `
+      <div class="pg" id="pR">
+        <div class="cbtn" style="left:33px;top:221px">${I.back}</div>
+        <div class="ttl" style="top:367px;left:46px;font-size:76px">Reportes</div>
+        <div class="abs" style="left:54px;top:536px;width:485px;height:105px;border-radius:999px;background:var(--sel);color:var(--onsel);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700">6 meses</div>
+        <div class="abs" style="left:544px;top:536px;width:486px;height:105px;border-radius:999px;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--onv)">12 meses</div>
+        <div class="hero" id="rHero">
+          <svg class="abs" viewBox="0 0 100 100" style="right:-150px;top:-90px;width:520px;height:520px;opacity:.22"><path d="${cookiePath(9, 0.12)}" fill="#04172a"/></svg>
+          <div class="abs" style="left:64px;top:62px;font-size:36px;font-weight:600">Balance de los últimos 6 meses</div>
+          <div class="abs" id="rBal" style="left:64px;top:118px;font-size:78px;line-height:96px;font-weight:700;font-variant-numeric:tabular-nums">+$0.00</div></div>
+        <div class="dash" style="top:1189px"><div style="font-size:40px;font-weight:700;line-height:48px">Ahorro</div><div style="font-size:36px;line-height:44px;font-weight:400;color:var(--onv)">Ahorraste 12 % de lo que ingresaste</div>
+          <div class="abs" style="right:46px;top:34px;width:62px;height:62px;color:var(--pri)">${I.spark}</div></div>
+        <div class="pill" style="left:54px;top:1376px;width:478px;height:161px"><div class="v pos" style="font-size:50px">$24.3k</div><div class="l">Ingreso promedio</div></div>
+        <div class="pill" style="left:552px;top:1376px;width:478px;height:161px"><div class="v neg" style="font-size:50px">$21.4k</div><div class="l">Gasto promedio</div></div>
+        <div class="pill" style="left:54px;top:1559px;width:478px;height:161px"><div class="v pos" style="font-size:50px">+$2.9k</div><div class="l">Ahorro mensual</div></div>
+        <div class="pill" style="left:552px;top:1559px;width:478px;height:161px"><div class="v" style="font-size:50px;color:var(--pri)">Octubre</div><div class="l">Mejor mes · $5.1k</div></div>
+        <div class="cardbig" style="top:1753px;height:560px">
+          <div class="abs" style="left:42px;top:44px;font-size:46px;font-weight:700">Ingresos vs gastos por mes</div>
+          <div class="abs" style="left:42px;top:122px;display:flex;gap:40px;font-size:34px;color:var(--onv)"><span style="display:flex;gap:14px;align-items:center"><i style="width:28px;height:28px;border-radius:50%;background:var(--inc);display:block"></i>Ingresos</span><span style="display:flex;gap:14px;align-items:center"><i style="width:28px;height:28px;border-radius:50%;background:var(--err);display:block"></i>Gastos</span></div>
+          <div class="abs" id="bars" style="left:150px;top:180px;width:780px;height:360px;display:flex;align-items:flex-end;justify-content:space-between"></div></div>
+      </div>`);
+      $("#bars").innerHTML = mon.map((m, i) => `<div style="display:flex;gap:10px;align-items:flex-end;height:360px"><div class="bar" style="width:38px;height:${inc6[i] * 11}px;border-radius:19px 19px 4px 4px;background:linear-gradient(to bottom,var(--inc) 60%,transparent)"></div><div class="bar" style="width:38px;height:${exp6[i] * 11}px;border-radius:19px 19px 4px 4px;background:linear-gradient(to bottom,var(--err) 60%,transparent)"></div></div>`).join("");
+
+      /* ===== barra flotante ===== */
+      Z.insertAdjacentHTML("beforeend", `
+      <div id="topmask" style="position:absolute;left:0;top:0;width:1084px;height:190px;z-index:18;background:linear-gradient(to bottom,var(--bg) 52%,transparent)"></div>
+      <div id="fade"></div>
+      <div class="dial" id="d3" style="top:1990px">${I.trf}Transferencia</div>
+      <div class="dial" id="d2" style="top:1850px">${I.up}Ingreso</div>
+      <div class="dial" id="d1" style="top:1710px">${I.down}Gasto</div>
+      <div id="nav" data-layout-allow-overlap data-layout-allow-occlusion><div id="cap" data-layout-allow-overlap data-layout-allow-occlusion>${NAV.map((n, i) => `<div class="tab" id="tab${i}" style="width:${i === 0 ? 332 : 130}px"><div class="bg" style="opacity:${i === 0 ? 1 : 0}"></div><span class="ic"><span class="o" style="opacity:${i === 0 ? 0 : 1}">${I[n]}</span><span class="fl" style="opacity:${i === 0 ? 1 : 0}">${I[NAVF[i]]}</span></span><span class="nm" style="${i === 0 ? "opacity:1;max-width:270px;padding-left:12px" : ""}">${NAVN[i]}</span></div>`).join("")}</div></div>
+      <div id="fab">${I.plus}</div>
+      <div id="touch"></div>`);
+      /* ===== helpers de animación ===== */
+      const tap = (t, x, y) => tl.set("#touch", { left: x - 70, top: y - 70 }, t).fromTo("#touch", { scale: 0.35, opacity: 0.6 }, { scale: 1, opacity: 0, duration: 0.55, ease: "power2.out", immediateRender: false }, t);
+      function tabTo(a, b, at) {
+        tl.to(`#tab${a}`, { width: 130, duration: 0.7, ease: "back.out(1.3)" }, at)
+          .to(`#tab${a} .bg`, { opacity: 0, duration: 0.3 }, at)
+          .to(`#tab${a} .nm`, { opacity: 0, maxWidth: 0, paddingLeft: 0, duration: 0.3 }, at)
+          .to(`#tab${b}`, { width: 332, duration: 0.7, ease: "back.out(1.3)" }, at)
+          .to(`#tab${b} .bg`, { opacity: 1, duration: 0.3 }, at)
+          .to(`#tab${b} .nm`, { opacity: 1, maxWidth: 270, paddingLeft: 12, duration: 0.4 }, at + 0.1);
+        tl.to(`#tab${a} .ic .o`, { opacity: 1, duration: 0.25 }, at).to(`#tab${a} .ic .fl`, { opacity: 0, duration: 0.25 }, at)
+          .to(`#tab${b} .ic .o`, { opacity: 0, duration: 0.25 }, at).to(`#tab${b} .ic .fl`, { opacity: 1, duration: 0.25 }, at);
+      }
+      function swap(a, b, at) {
+        tl.to(a, { x: -180, opacity: 0, duration: 0.4, ease: "power3.in" }, at)
+          .fromTo(b, { x: 180, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: E.out, immediateRender: false }, at + 0.3);
+      }
+      function count(id, a, b, at, dur, fmt) { const o = { v: a }; tl.to(o, { v: b, duration: dur, ease: "power3.out", onUpdate() { $(id).innerHTML = fmt(o.v); } }, at); }
 
       /* ===== 0–4.7 INTRO ===== */
       tl.fromTo("#coin", { scale: 0.55, rotation: -40 }, { scale: 1, rotation: 0, duration: 1.1, ease: E.spr }, 0.2);
       tl.fromTo("#mPath", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 0.8);
-      tl.to("#coin", { borderRadius: "32%", duration: 0.8, ease: "power3.inOut" }, 1.6)
-        .to("#coin .disc", { borderRadius: "32%", duration: 0.8, ease: "power3.inOut" }, 1.6)
-        .to("#coin", { borderRadius: "50%", duration: 0.8, ease: E.pop }, 2.5)
-        .to("#coin .disc", { borderRadius: "50%", duration: 0.8, ease: E.pop }, 2.5);
+      tl.to("#coin", { borderRadius: "32%", duration: 0.8, ease: "power3.inOut" }, 1.6).to("#coin .disc", { borderRadius: "32%", duration: 0.8, ease: "power3.inOut" }, 1.6)
+        .to("#coin", { borderRadius: "50%", duration: 0.8, ease: E.pop }, 2.5).to("#coin .disc", { borderRadius: "50%", duration: 0.8, ease: E.pop }, 2.5);
       tl.fromTo("#wordmark span", { y: 90, opacity: 0.12, rotation: 8 }, { y: 0, opacity: 1, rotation: 0, duration: 0.7, ease: E.pop, stagger: 0.06 }, 1.5);
       tl.fromTo("#tagline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: E.out }, 2.4);
-      tl.fromTo("#b1", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 0.55, duration: 1.4, ease: E.out }, 0.1);
-      tl.fromTo("#b2", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 0.6, duration: 1.4, ease: E.out }, 0.3);
-      tl.fromTo("#b3", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 0.7, duration: 1.4, ease: E.out }, 0.5);
-      tl.fromTo("#b4", { scale: 0, opacity: 0 }, { scale: 1, opacity: 0.16, duration: 1, ease: E.pop }, 0.7);
-      tl.fromTo("#b5", { scale: 0, opacity: 0 }, { scale: 1, opacity: 0.45, duration: 1, ease: E.pop }, 0.9);
+      [["#b1", 0.55, 0.1], ["#b2", 0.6, 0.3], ["#b3", 0.7, 0.5], ["#b4", 0.16, 0.7], ["#b5", 0.45, 0.9]].forEach(([s, o, t]) =>
+        tl.fromTo(s, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: o, duration: 1.4, ease: s > "#b3" ? E.pop : E.out }, t));
       tl.to("#introIn", { opacity: 0, scale: 0.92, duration: 0.5, ease: "power2.in" }, 4.1);
-      // formas de fondo, en movimiento continuo y suave
-      tl.to("#b1", { rotation: 40, x: -60, y: 30, duration: 30, ease: "sine.inOut" }, 0.1);
-      tl.to("#b2", { rotation: -60, y: -50, duration: 30, ease: "sine.inOut" }, 0.3);
-      tl.to("#b3", { rotation: 50, x: 50, duration: 30, ease: "sine.inOut" }, 0.5);
-      tl.to("#b5", { rotation: 120, y: 40, duration: 30, ease: "sine.inOut" }, 0.9);
+      tl.to("#b1", { rotation: 40, x: -60, y: 30, duration: 36, ease: "sine.inOut" }, 0.1);
+      tl.to("#b2", { rotation: -60, y: -50, duration: 36, ease: "sine.inOut" }, 0.3);
+      tl.to("#b3", { rotation: 50, x: 50, duration: 36, ease: "sine.inOut" }, 0.5);
+      tl.to("#b5", { rotation: 120, y: 40, duration: 36, ease: "sine.inOut" }, 0.9);
 
-      /* ===== TELÉFONO ===== */
+      /* ===== teléfono + forma M3E ===== */
       tl.fromTo("#phone", { y: 1100, rotation: 6 }, { y: 0, rotation: 0, duration: 1.3, ease: "back.out(1.25)" }, 4.2);
       tl.fromTo("#m3e", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.8, ease: E.out }, 4.8);
-      // forma M3E que se transforma (morph de radios)
-      const mph = [["50%", 4.8], ["28%", 6.2], ["50%", 7.6], ["14% 50% 14% 50%", 9.0], ["50%", 10.4], ["38% 62% 38% 62% / 50% 50% 50% 50%", 11.8],
-        ["50%", 13.2], ["22%", 14.6], ["50%", 16.0], ["14% 50% 14% 50%", 17.4], ["50%", 18.8], ["30%", 20.2], ["50%", 21.6], ["22%", 23.0], ["50%", 24.4]];
-      mph.forEach(([r, t], i) => tl.to("#m3eShape", { borderRadius: r, rotation: (i + 1) * 45, duration: 1.0, ease: "back.out(1.5)" }, t));
+      ["50%", "28%", "50%", "14% 50% 14% 50%", "50%", "38% 62% 38% 62% / 50% 50% 50% 50%", "50%", "22%", "50%", "14% 50% 14% 50%", "50%", "30%", "50%", "22%", "50%", "30%", "50%", "22%", "50%", "30%", "50%"]
+        .forEach((r, i) => tl.to("#m3eShape", { borderRadius: r, rotation: (i + 1) * 45, duration: 1.0, ease: "back.out(1.5)" }, 4.8 + i * 1.4));
 
-      // ---- escena Inicio 4.2–9.6
+      /* ---- INICIO 4.2–10 ---- */
       tl.fromTo("#t1", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 4.9);
-      tl.fromTo("#hero", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, ease: E.spr }, 5.3);
-      tl.fromTo("#cIn", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: E.pop }, 5.6);
-      tl.fromTo("#cEx", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: E.pop }, 5.75);
-      count("#netw", 0, 48250, 5.5, 1.6, (v) => money(v));
-      count("#vIn", 0, 32400, 5.8, 1.4, (v) => "+$" + Math.round(v).toLocaleString("en-US"));
-      count("#vEx", 0, 14180, 5.9, 1.4, (v) => "-$" + Math.round(v).toLocaleString("en-US"));
-      tl.fromTo("#accRow", { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: E.out }, 6.1);
-      tl.to("#accRow", { x: -238, duration: 0.9, ease: "power3.inOut" }, 6.9);
-      tl.to("#homeScroll", { y: -165, duration: 0.9, ease: "power3.inOut" }, 7.4);
-      document.querySelectorAll("#donut .seg").forEach((s, i) => {
-        tl.fromTo(s, { strokeDasharray: "0 100" }, { strokeDasharray: `${+s.dataset.len - 1} 100`, duration: 0.9, ease: "power3.out" }, 8.0 + i * 0.18);
+      tl.fromTo("#strip", { scaleX: 0.3, opacity: 0, transformOrigin: "50% 50%" }, { scaleX: 1, opacity: 1, duration: 1.0, ease: E.spr }, 5.3);
+      count("#netw", 0, 6490.5, 5.5, 1.6, (v) => "$" + fmtN(v));
+      ["#a1", "#a2", "#a3"].forEach((a, i) => tl.fromTo(a, { x: 260, opacity: 0, scale: 0.9 }, { x: 0, opacity: 1, scale: 1, duration: 0.8, ease: E.pop }, 5.7 + i * 0.12));
+      tl.to("#accRow", { x: -756, duration: 0.9, ease: "power3.inOut" }, 6.6);
+      tl.to("#accRow", { x: -1512, duration: 0.9, ease: "power3.inOut" }, 7.5);
+      tl.to("#homeScroll", { y: -1010, duration: 1.0, ease: "power3.inOut" }, 7.9);
+      tl.to("#accRow", { x: 0, duration: 0.01 }, 8.95);
+      count("#tot", 0, 18750, 8.9, 1.4, (v) => "$" + fmtN(v));
+      document.querySelectorAll("#sbar .sg").forEach((s, i) => tl.fromTo(s, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.8, ease: "back.out(1.3)" }, 8.9 + i * 0.12));
+      document.querySelectorAll("#legend .lg").forEach((s, i) => tl.fromTo(s, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: E.pop }, 9.3 + i * 0.1));
+      tl.to("#t1", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 9.5);
+
+      /* ---- MOVIMIENTOS 10–15.8 ---- */
+      tap(9.9, 330, 2240); tabTo(0, 1, 10.0); swap("#pHome", "#pMov", 10.0);
+      tl.fromTo("#t2", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 10.4);
+      ["#pBal", "#pIn", "#pEx"].forEach((p, i) => tl.fromTo(p, { y: 40, opacity: 0, scale: 0.85 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: E.pop }, 10.6 + i * 0.1));
+      tl.fromTo("#pIn .fillbar", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.9, ease: "power3.out" }, 11.0);
+      tl.fromTo("#pEx .fillbar", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.9, ease: "power3.out" }, 11.1);
+      ["dh1", "r1", "dh2", "r2", "r3", "dh3", "r4"].forEach((r, i) => tl.fromTo("#" + r, { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: E.pop }, 10.9 + i * 0.09));
+      // deslizar para eliminar (r3), con rebote
+      tap(12.4, 820, 1620);
+      tl.to("#r3i", { x: -330, duration: 0.55, ease: "power3.out" }, 12.5)
+        .to("#r3 .trash", { scale: 1.25, duration: 0.25, ease: "back.out(3)" }, 12.9)
+        .to("#r3 .trash", { scale: 1, duration: 0.3, ease: "power2.out" }, 13.15)
+        .to("#r3i", { x: 0, duration: 0.8, ease: E.spr }, 13.5);
+      // botón de agregar que se despliega
+      tap(13.9, 931, 2240);
+      tl.to("#fab svg", { rotation: 135, duration: 0.5, ease: E.pop }, 14.0).to("#fab", { borderRadius: "70px", duration: 0.5, ease: E.pop }, 14.0);
+      ["#d3", "#d2", "#d1"].forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 120, scale: 0.6, transformOrigin: "100% 100%" }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: E.pop, immediateRender: false }, 14.1 + i * 0.12));
+      ["#d3", "#d2", "#d1"].forEach((d, i) => tl.fromTo(d, { opacity: 1, y: 0, scale: 1 }, { opacity: 0, y: 80, scale: 0.7, duration: 0.3, ease: "power2.in", immediateRender: false }, 15.15 + i * 0.05));
+      tl.to("#fab svg", { rotation: 0, duration: 0.5, ease: E.pop }, 15.15).to("#fab", { borderRadius: "52px", duration: 0.5, ease: E.pop }, 15.15);
+      tl.to("#t2", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 15.3);
+
+      /* ---- QUINCENAS 15.8–21.4 ---- */
+      tap(15.7, 635, 2240); tabTo(1, 2, 15.8); swap("#pMov", "#pQ", 15.8);
+      tl.fromTo("#t3", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 16.2);
+      tl.fromTo("#qHero", { scaleX: 0.4, opacity: 0, transformOrigin: "50% 50%" }, { scaleX: 1, opacity: 1, duration: 0.9, ease: E.spr }, 16.4);
+      tl.fromTo("#qFill", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 0.77, transformOrigin: "0% 50%", duration: 0.9, ease: "power3.out" }, 16.7);
+      ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"].forEach((q, i) => tl.fromTo("#" + q, { y: 70, opacity: 0, scale: 0.88 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: E.pop }, 16.6 + i * 0.1));
+      // marcar como ejecutado: la galleta gira, se rellena y la tarjeta se tiñe
+      [["q5", 18.3, 330, 1620], ["q6", 18.9, 830, 1620]].forEach(([q, t, x, y]) => {
+        tap(t - 0.1, 940 - (q === "q5" ? 500 : 0), 1600);
+        tl.to(`#${q} .bg`, { opacity: 1, duration: 0.45 }, t)
+          .to(`#${q} .kp`, { fill: "var(--sel)", duration: 0.3 }, t)
+          .to(`#${q} .badge`, { rotation: 180, scale: 1.18, duration: 0.45, ease: "back.out(2)" }, t)
+          .to(`#${q} .badge`, { scale: 1, duration: 0.5, ease: E.spr }, t + 0.45)
+          .to(`#${q} .ck path`, { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, t + 0.15)
+          .to(`#${q}`, { scale: 1.04, duration: 0.18, ease: "power2.out" }, t).to(`#${q}`, { scale: 1, duration: 0.55, ease: E.spr }, t + 0.18);
       });
-      tl.to("#t1", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 9.1);
+      tl.to("#qFill", { scaleX: 1, duration: 1.1, ease: "power3.out" }, 18.5);
+      const pp = { v: 77 };
+      tl.to(pp, { v: 100, duration: 1.1, ease: "power3.out", onUpdate() { $("#qPaid").textContent = "Disponible · " + Math.round(pp.v) + "% pagado"; } }, 18.5);
+      tl.to("#t3", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 20.9);
 
-      // ---- cambio de pestaña: helper
-      function tabTo(a, b, at) {
-        tl.to(`#tab${a}`, { width: 64, duration: 0.7, ease: "back.out(1.3)" }, at)
-          .to(`#tab${a} .bg`, { opacity: 0, duration: 0.3 }, at)
-          .to(`#tab${a} .nm`, { opacity: 0, maxWidth: 0, paddingLeft: 0, duration: 0.3 }, at)
-          .to(`#tab${b}`, { width: 160, duration: 0.7, ease: "back.out(1.3)" }, at)
-          .to(`#tab${b} .bg`, { opacity: 1, duration: 0.3 }, at)
-          .to(`#tab${b} .nm`, { opacity: 1, maxWidth: 118, paddingLeft: 6, duration: 0.4 }, at + 0.1);
-      }
-      function swap(a, b, at) {
-        tl.to(a, { x: -70, opacity: 0, duration: 0.4, ease: "power3.in" }, at)
-          .fromTo(b, { x: 70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: E.out, immediateRender: false }, at + 0.3);
-      }
-
-      // ---- escena Movimientos 9.6–15
-      tabTo(1, 2, 9.5);
-      swap("#pHome", "#pMov", 9.5);
-      tl.fromTo("#t2", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 9.9);
-      ["r1", "r2", "r3", "r4", "r5", "r6"].forEach((r, i) => {
-        tl.fromTo(`.${r}`, { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: E.pop }, 10.4 + i * 0.1);
+      /* ---- CRÉDITOS 21.4–27 ---- */
+      tap(21.3, 765, 2240); tabTo(2, 3, 21.4); swap("#pQ", "#pC", 21.4);
+      tl.fromTo("#t4", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 21.8);
+      ["#c1", "#c2", "#c3", "#c4", "#c5", "#c6"].forEach((c, i) => tl.fromTo(c, { y: 90, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: E.pop }, 22.2 + i * 0.12));
+      document.querySelectorAll("#pC .wp").forEach((w, i) => {
+        const f = [0.75, 0.66, 0.25, 0.06, 0.33, 0.5][i];
+        tl.fromTo(w, { strokeDasharray: "0 1" }, { strokeDasharray: `${f} 1`, duration: 1.0, ease: "power3.out" }, 22.5 + i * 0.12);
       });
-      // pulsación: la fila se transforma
-      tl.to(".r2", { borderRadius: "24px", scale: 0.97, duration: 0.25, ease: "power2.out" }, 12.0)
-        .to(".r2", { scale: 1, duration: 0.6, ease: E.spr }, 12.25)
-        .to(".r2", { borderRadius: "4px", duration: 0.5, ease: "power2.inOut" }, 12.6);
-      // FAB: despliega Gasto / Ingreso / Transferencia
-      tl.to("#plus", { rotation: 135, duration: 0.5, ease: E.pop }, 13.0);
-      tl.to("#fab", { borderRadius: "32px", duration: 0.5, ease: E.pop }, 13.0);
-      ["#d1", "#d2", "#d3"].forEach((d, i) => tl.fromTo(d, { opacity: 0, y: 40, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: E.pop }, 13.1 + i * 0.12));
-      ["#d3", "#d2", "#d1"].forEach((d, i) => tl.to(d, { opacity: 0, y: 30, scale: 0.7, duration: 0.3, ease: "power2.in" }, 14.5 + i * 0.05));
-      tl.to("#plus", { rotation: 0, duration: 0.5, ease: E.pop }, 14.5);
-      tl.to("#fab", { borderRadius: "18px", duration: 0.5, ease: E.pop }, 14.5);
-      tl.to("#t2", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 14.6);
+      // pagar el mes
+      tap(24.45, 255, 1050 + 0);
+      tl.to("#c1b", { scale: 0.93, duration: 0.15, ease: "power2.in" }, 24.5).to("#c1b", { scale: 1, duration: 0.6, ease: E.spr }, 24.65);
+      tl.to("#c1w .wp", { strokeDasharray: "0.833 1", duration: 0.9, ease: "back.out(1.4)" }, 24.7);
+      tl.call(() => { $("#c1k").textContent = "10 de 12"; $("#c1p").textContent = "83%"; }, null, 24.95);
+      tl.fromTo("#c1", { scale: 1 }, { scale: 1.04, duration: 0.2, ease: "power2.out", immediateRender: false }, 24.7).to("#c1", { scale: 1, duration: 0.7, ease: E.spr }, 24.9);
+      tl.to("#t4", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 26.5);
 
-      // ---- escena Gastos fijos y créditos 15–20.4
-      tabTo(2, 3, 14.9);
-      swap("#pMov", "#pFix", 14.9);
-      tl.fromTo("#t3", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 15.3);
-      ["#pa1", "#pa2", "#pa3", "#pa4"].forEach((p, i) => tl.fromTo(p, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: E.pop }, 15.7 + i * 0.1));
-      tl.fromTo("#credit", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: E.pop }, 16.2);
-      tl.to("#wv1", { strokeDashoffset: 0.6, duration: 0.01 }, 15.7);
-      // palomitas con morfeo cuadrado → círculo
-      [["#pa1", 17.0], ["#pa2", 17.5], ["#pa3", 18.0], ["#pa4", 18.45]].forEach(([p, t]) => {
-        tl.to(`${p} .cbx`, { borderRadius: "50%", duration: 0.45, ease: E.pop }, t)
-          .to(`${p} .cbx .fill`, { opacity: 1, duration: 0.2 }, t)
-          .to(`${p} .cbx svg path`, { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, t + 0.1)
-          .fromTo(p, { scale: 1 }, { scale: 1, duration: 0.01 }, t);
-        tl.to(p, { scale: 1.05, duration: 0.18, ease: "power2.out" }, t).to(p, { scale: 1, duration: 0.5, ease: E.spr }, t + 0.18);
-      });
-      tl.to("#wv1", { strokeDashoffset: 0.12, duration: 1.8, ease: "power3.out" }, 17.0);
-      tl.to("#wv2", { strokeDashoffset: 0.34, duration: 1.4, ease: "power3.out" }, 16.6);
-      count("#avail", 3240, 11840, 17.0, 1.8, (v) => money(v));
-      const pc = { v: 40 };
-      tl.to(pc, { v: 88, duration: 1.8, ease: "power3.out", onUpdate() { $("#pct").textContent = Math.round(pc.v) + "% ejecutado"; } }, 17.0);
-      tl.to("#t3", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 19.9);
+      /* ---- REPORTES 27–31.8 ---- */
+      tap(26.9, 851, 273);
+      tl.to("#nav", { y: 400, opacity: 0, duration: 0.6, ease: "back.in(1.2)" }, 27.0).to("#fab", { y: 400, opacity: 0, duration: 0.6, ease: "back.in(1.2)" }, 27.0).to("#fade", { opacity: 0, duration: 0.4 }, 27.0);
+      swap("#pC", "#pR", 27.0);
+      tl.fromTo("#t5", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 27.5);
+      tl.fromTo("#rHero", { scale: 0.8, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.9, ease: E.spr }, 27.6);
+      count("#rBal", 0, 8240, 27.9, 1.4, (v) => "+$" + fmtN(v));
+      document.querySelectorAll("#bars .bar").forEach((b, i) => tl.fromTo(b, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, transformOrigin: "50% 100%", duration: 0.9, ease: "elastic.out(1, 0.55)" }, 28.0 + i * 0.07));
+      // desplazar para ver el gráfico
+      tl.to("#pR", { y: -880, duration: 1.0, ease: "power3.inOut" }, 29.5);
+      tl.to("#t5", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 31.2);
 
-      // ---- escena Reportes 20.4–25.4
-      swap("#pFix", "#pRep", 20.3);
-      tl.fromTo("#t4", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 20.7);
-      document.querySelectorAll("#bars .bar").forEach((b, i) => {
-        tl.fromTo(b, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, transformOrigin: "50% 100%", duration: 0.9, ease: "elastic.out(1, 0.55)" }, 21.2 + i * 0.07);
-      });
-      count("#bal", 0, 18220, 20.9, 1.5, (v) => money(v, "+$"));
-      const rt = { v: 0 };
-      tl.to(rt, { v: 36, duration: 1.5, ease: "power3.out", onUpdate() { $("#rate").textContent = Math.round(rt.v) + "% tasa de ahorro"; } }, 20.9);
-      document.querySelectorAll("#pRep .cb").forEach((c, i) => tl.fromTo(c, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.9, ease: "back.out(1.2)" }, 22.5 + i * 0.15));
-      tl.to("#t4", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 24.9);
+      /* ---- PERSONALIZACIÓN 31.8–34.6 ---- */
+      tap(31.6, 85, 273);
+      tl.to("#pR", { x: 180, opacity: 0, duration: 0.4, ease: "power3.in" }, 31.7);
+      tl.fromTo("#pHome", { x: -180, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: E.out, immediateRender: false }, 31.9);
+      tl.to("#nav", { y: 0, opacity: 1, duration: 0.7, ease: "back.out(1.3)" }, 31.9).to("#fab", { y: 0, opacity: 1, duration: 0.7, ease: "back.out(1.3)" }, 31.9).to("#fade", { opacity: 1, duration: 0.4 }, 31.9);
+      // vuelve el contenido de Inicio a la parte alta y la barra a Inicio
+      tl.to("#homeScroll", { y: 0, duration: 0.01 }, 31.85);
+      tabTo(3, 0, 31.9);
+      tl.fromTo("#t6", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 32.1);
 
-      // ---- escena Personalización 25.4–29
-      tabTo(3, 1, 25.2);
-      swap("#pRep", "#pHome", 25.2);
-      tl.to("#homeScroll", { y: 0, duration: 0.01 }, 25.2);
-      tl.to("#accRow", { x: 0, duration: 0.01 }, 25.2);
-      tl.fromTo("#t5", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.9, ease: E.out }, 25.6);
-      const dark = { "--bg": "#0f141c", "--c-low": "#141923", "--c": "#181e29", "--c-high": "#222936", "--c-highest": "#2c3444", "--on": "#e1e6f0", "--onv": "#c2c7d0",
-        "--pri": "#8ab4f8", "--on-pri": "#041e49", "--pri-c": "#0842a0", "--on-pri-c": "#d2e3fc", "--sec-c": "#3b4858", "--on-sec-c": "#d7e3f7", "--inc": "#7fdc8c", "--inc-c": "#0f4a21", "--exp": "#ffb4ab", "--ter": "#a0cfd8", "--ter-c": "#1f4d55" };
-      const amoled = { "--bg": "#000000", "--c-low": "#0a0c10", "--c-high": "#161a22", "--c-highest": "#1e232d", "--c": "#10131a" };
-      const light = { "--bg": "#f8fafc", "--c-low": "#f2f4f8", "--c": "#eceef2", "--c-high": "#e6e8ee", "--c-highest": "#e0e2e8", "--on": "#191c20", "--onv": "#43474e",
-        "--pri": "#1a73e8", "--on-pri": "#ffffff", "--pri-c": "#d2e3fc", "--on-pri-c": "#041e49", "--sec-c": "#d7e3f7", "--on-sec-c": "#101c2b", "--inc": "#1b6d2f", "--inc-c": "#a5f5a8", "--exp": "#ba1a1a", "--ter": "#39656d", "--ter-c": "#bcebf5" };
-      tl.to("#ch1 .sel", { opacity: 1, duration: 0.3 }, 25.9);
-      tl.to("#ch1 .sel", { opacity: 0, duration: 0.3 }, 26.9).to("#ch2 .sel", { opacity: 1, duration: 0.3 }, 26.9);
-      tl.to("#phone", { ...dark, duration: 0.7, ease: "power2.inOut" }, 26.9);
-      tl.to("#root", { "--pg": "#0f141c", "--ink": "#e1e6f0", "--inkv": "#c2c7d0", "--pri-c": "#0842a0", "--on-pri-c": "#d2e3fc", "--pri": "#8ab4f8", duration: 0.7, ease: "power2.inOut" }, 26.9);
-      tl.to("#ch2 .sel", { opacity: 0, duration: 0.3 }, 27.7).to("#ch3 .sel", { opacity: 1, duration: 0.3 }, 27.7);
-      tl.to("#phone", { ...amoled, duration: 0.6, ease: "power2.inOut" }, 27.7);
-      tl.to("#root", { "--pg": "#000000", duration: 0.6, ease: "power2.inOut" }, 27.7);
-      tl.to("#t5", { opacity: 0, y: -40, duration: 0.4, ease: "power2.in" }, 28.2);
-      tl.to("#m3e", { opacity: 0, duration: 0.4 }, 28.2);
+      const light = { "--bg": "#f8fafc", "--low": "#f2f4f8", "--c": "#eceef2", "--hi": "#e6e8ee", "--hst": "#e0e2e8", "--on": "#191c20", "--onv": "#43474e",
+        "--pri": "#1a73e8", "--onpri": "#ffffff", "--pric": "#d2e3fc", "--onpric": "#041e49", "--sel": "#d2e3fc", "--onsel": "#041e49",
+        "--err": "#ba1a1a", "--errc": "#ffdad6", "--errg": "#ba1a1a", "--inc": "#1b6d2f", "--incc": "#a5f5a8", "--incg": "#1b6d2f" };
+      const dark = { "--bg": "#0f141c", "--low": "#141923", "--c": "#181e29", "--hi": "#222936", "--hst": "#2c3444", "--on": "#e1e6f0", "--onv": "#c2c7d0",
+        "--pri": "#8ab4f8", "--onpri": "#041e49", "--pric": "#0842a0", "--onpric": "#d2e3fc", "--sel": "#a8c7fa", "--onsel": "#041e49",
+        "--err": "#ffb4ab", "--errc": "#93000a", "--errg": "#ffdad6", "--inc": "#89d98e", "--incc": "#00531e", "--incg": "#a5f5a8" };
+      const amoledGreen = { "--bg": "#000000", "--low": "#0a0c10", "--c": "#10131a", "--hi": "#161a22", "--hst": "#1e232d",
+        "--pri": "#81c995", "--onpri": "#003912", "--pric": "#1e5b34", "--onpric": "#c4eed0", "--sel": "#a8dab5", "--onsel": "#003912" };
+      tl.to("#ch1 .sel", { opacity: 1, duration: 0.3 }, 32.4);
+      tl.to("#phone", { ...light, duration: 0.6, ease: "power2.inOut" }, 32.4);
+      tl.to("#ch1 .sel", { opacity: 0, duration: 0.3 }, 33.2).to("#ch2 .sel", { opacity: 1, duration: 0.3 }, 33.2);
+      tl.to("#phone", { ...dark, duration: 0.6, ease: "power2.inOut" }, 33.2);
+      tl.to("#root", { "--pg": "#0f141c", "--ink": "#e1e6f0", "--inkv": "#c2c7d0", "--pri-c": "#0842a0", "--on-pri-c": "#d2e3fc", "--pri": "#8ab4f8", duration: 0.6, ease: "power2.inOut" }, 33.2);
+      tl.to("#ch2 .sel", { opacity: 0, duration: 0.3 }, 33.9).to("#ch3 .sel", { opacity: 1, duration: 0.3 }, 33.9);
+      tl.to("#phone", { ...amoledGreen, duration: 0.6, ease: "power2.inOut" }, 33.9);
+      tl.to("#root", { "--pg": "#000000", duration: 0.6, ease: "power2.inOut" }, 33.9);
+      tl.to("#t6", { opacity: 0, y: -40, duration: 0.4, ease: "power2.in" }, 34.3);
+      tl.to("#m3e", { opacity: 0, duration: 0.4 }, 34.3);
 
-      // ---- cierre 29–32.4
-      tl.to("#phone", { y: 1100, rotation: -6, duration: 0.8, ease: "back.in(1.2)" }, 28.2);
-      tl.to("#outroIn", { clipPath: "circle(2400px at 1450px 940px)", duration: 1.1, ease: "power3.inOut" }, 28.6);
-      tl.fromTo("#coin2", { scale: 0, rotation: -60 }, { scale: 1, rotation: 0, duration: 1.0, ease: E.spr }, 29.4);
-      tl.fromTo("#o-word", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: E.pop }, 29.7);
-      tl.fromTo("#o-sub", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: E.out }, 30.0);
-      tl.fromTo("#o-pills div", { y: 40, opacity: 0, scale: 0.7 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: E.pop, stagger: 0.12 }, 30.2);
+      /* ---- CIERRE 34.6–38.4 ---- */
+      tl.to("#phone", { y: 1100, rotation: -6, duration: 0.8, ease: "back.in(1.2)" }, 34.3);
+      tl.to("#outroIn", { clipPath: "circle(2400px at 1450px 940px)", duration: 1.1, ease: "power3.inOut" }, 34.7);
+      tl.fromTo("#coin2", { scale: 0, rotation: -60 }, { scale: 1, rotation: 0, duration: 1.0, ease: E.spr }, 35.5);
+      tl.fromTo("#o-word", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: E.pop }, 35.8);
+      tl.fromTo("#o-sub", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: E.out }, 36.1);
+      tl.fromTo("#o-pills div", { y: 40, opacity: 0, scale: 0.7 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: E.pop, stagger: 0.12 }, 36.3);
 
       window.__timelines["main"] = tl;
       tl.seek(0);
