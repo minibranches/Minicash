@@ -43,4 +43,9 @@
     <string name="budget_tx_note_typed">Quincena (%1$s): %2$s</string>
     <string name="budget_available">Disponible · %1$d%% pagado</string>
     <string name="budget_fortnight_chip">%1$dª</string>
+    <string name="budget_pay">Pagar</string>
+    <string name="budget_receive">Recibir</string>
+    <string name="budget_executed_chip">✓ Ejecutado</string>
+    <string name="budget_prev_fortnight">Quincena anterior</string>
+    <string name="budget_next_fortnight">Quincena siguiente</string>
 </resources>

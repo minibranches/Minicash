@@ -2,6 +2,20 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.8.0
+
+### Novedades
+- **Quincenas abre en la quincena que toca.** Abre con la del último pago recibido (como hasta ahora) y, si sus gastos ya están todos ejecutados, abre la siguiente. Una quincena cuenta como cubierta si tiene gastos y todos están ejecutados; los ingresos pendientes no cuentan.
+- **Las flechas avanzan de quincena en quincena** (1ª dic → 2ª dic → 1ª ene), no de mes en mes. «Copiar quincena» usa la misma barra.
+- **Planeados con el estilo de las tarjetas de Créditos:** ícono según el tipo, fecha, concepto, tipo, monto y un botón a todo el ancho: «Pagar» (gastos), «Recibir» (ingresos y reembolsos) o «Reactivar» si ya están ejecutados.
+- **Orden automático por fecha** (la más próxima primero; sin fecha al final). Se quitó el arrastre manual.
+
+### Correcciones
+- Al copiar una quincena, un planeado con fecha del mes siguiente conserva ese desfase (el 5 de diciembre de la 2ª de noviembre cae el 5 de enero al copiarlo a la 2ª de diciembre), en lugar de caer en el mismo mes.
+
+### Interno
+- `Fortnight`, `defaultFortnight`, `sortBudgetItems` y `shiftDueDate`, con pruebas. No cambia el formato de datos ni la base de datos (la columna `displayOrder` se conserva sin uso).
+
 ## 1.7.0
 
 ### Novedades

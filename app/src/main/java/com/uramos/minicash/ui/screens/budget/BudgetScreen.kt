@@ -1,5 +1,10 @@
 package com.uramos.minicash.ui.screens.budget
 
+import com.uramos.minicash.ui.utils.asIconTint
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import com.uramos.minicash.ui.components.MinicashTonalButton
 import com.uramos.minicash.ui.utils.AppStrings
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -182,19 +187,8 @@ fun BudgetScreen(
     // Filtro rápido por tipo con las píldoras del resumen: un toque filtra y otro lo quita
     var typeFilter by rememberSaveable { mutableStateOf<BudgetItemType?>(null) }
 
-    // Orden local mientras se arrastra; se guarda en la base al soltar
-    var orderedItems by remember(state.items) { mutableStateOf(state.items) }
-    val visibleItems = remember(orderedItems, typeFilter) { filterBudgetItems(orderedItems, typeFilter) }
-    val reorderState = rememberReorderableLazyGridState(listState) { from, to ->
-        val list = orderedItems.toMutableList()
-        val fromIdx = list.indexOfFirst { it.id == from.key }
-        val toIdx = list.indexOfFirst { it.id == to.key }
-        if (fromIdx >= 0 && toIdx >= 0) {
-            list.add(toIdx, list.removeAt(fromIdx))
-            orderedItems = list
-            haptics.tick()
-        }
-    }
+    // Los planeados llegan ya ordenados por fecha (ver sortBudgetItems); el filtro conserva ese orden
+    val visibleItems = remember(state.items, typeFilter) { filterBudgetItems(state.items, typeFilter) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.screenBackground,
@@ -233,13 +227,13 @@ fun BudgetScreen(
                     BudgetPeriodBar(
                                     monthLabel = state.currentMonthLabel,
                                     fortnight = state.selectedFortnight,
-                                    onPreviousMonth = {
+                                    onPrevious = {
                                         haptics.tick()
-                                        viewModel.previousMonth()
+                                        viewModel.previousFortnight()
                                     },
-                                    onNextMonth = {
+                                    onNext = {
                                         haptics.tick()
-                                        viewModel.nextMonth()
+                                        viewModel.nextFortnight()
                                     },
                                     onSelectFortnight = {
                                         haptics.tick()
@@ -295,22 +289,12 @@ fun BudgetScreen(
                     }
                 } else {
                     itemsIndexed(visibleItems, key = { _, item -> item.id }) { index, item ->
-                        ReorderableItem(reorderState, key = item.id) { isDragging ->
-                            BudgetItemCard(
-                                item = item,
-                                isDragging = isDragging,
-                                onClick = { itemToEdit = item },
-                                onToggleExecuted = { itemToPay = item },
-                                modifier = Modifier
-                                    // Con un filtro activo no se reordena: el orden guardado se calcula con la lista completa
-                                    .longPressDraggableHandle(
-                                        enabled = typeFilter == null,
-                                        onDragStarted = { haptics.click() },
-                                        onDragStopped = { viewModel.saveItemOrder(orderedItems.map { it.id }) }
-                                    )
-                                    .listEntrance(entranceTracker, item.id, index)
-                            )
-                        }
+                        BudgetItemCard(
+                            item = item,
+                            onClick = { itemToEdit = item },
+                            onToggleExecuted = { itemToPay = item },
+                            modifier = Modifier.listEntrance(entranceTracker, item.id, index)
+                        )
                     }
                 }
             }
@@ -401,8 +385,8 @@ fun BudgetScreen(
 internal fun BudgetPeriodBar(
     monthLabel: String,
     fortnight: Int,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     onSelectFortnight: (Int) -> Unit,
     modifier: Modifier = Modifier,
     leadingLabel: String? = null
@@ -430,8 +414,8 @@ internal fun BudgetPeriodBar(
                         modifier = Modifier.padding(start = 12.dp, end = 4.dp)
                     )
                 }
-                MinicashIconButton(onClick = onPreviousMonth, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.period_prev_month))
+                MinicashIconButton(onClick = onPrevious, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.budget_prev_fortnight))
                 }
                 AnimatedContent(
                     targetState = monthLabel,
@@ -458,8 +442,8 @@ internal fun BudgetPeriodBar(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-                MinicashIconButton(onClick = onNextMonth, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.period_next_month))
+                MinicashIconButton(onClick = onNext, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_fortnight))
                 }
 
                 listOf(1, 2).forEach { q ->
@@ -563,137 +547,131 @@ private fun SummaryFigure(
 }
 
 /**
- * Partida como tarjeta de la cuadrícula. Tocar abre la edición, el círculo marca ejecutado y
- * mantener presionado la arrastra para reordenar.
+ * Planeado como tarjeta de la cuadrícula, con el mismo estilo que los créditos: ícono según su tipo, fecha, concepto,
+ * tipo, monto y un botón a todo el ancho («Pagar» en gastos, «Recibir» en ingresos y reembolsos; «Reactivar» si ya se
+ * ejecutó). Tocar la tarjeta abre la edición.
  */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BudgetItemCard(
     item: BudgetItemEntity,
-    isDragging: Boolean,
     onClick: () -> Unit,
     onToggleExecuted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    // Pendiente: tarjeta más clara y elevada. Pagada: tinte del color primario y más recesiva; además lleva la palomita
+    val financialColors = MinicashThemeExtensions.financialColors
+    val spacing = MinicashThemeExtensions.spacing
+    // Ejecutado: tinte del color primario y más recesivo; pendiente: tarjeta normal
     val containerColor = if (item.isPaid) {
         colorScheme.primaryContainer.copy(alpha = 0.30f).compositeOver(colorScheme.cardSurface)
     } else {
-        colorScheme.surfaceContainerHigh
+        colorScheme.cardSurface
     }
-    val displayType = when (item.type) {
-        BudgetItemType.EXPENSE -> MoneyDisplayType.EXPENSE
-        BudgetItemType.INCOME, BudgetItemType.REIMBURSEMENT -> MoneyDisplayType.INCOME
+    val isExpense = item.type == BudgetItemType.EXPENSE
+    val displayType = if (isExpense) MoneyDisplayType.EXPENSE else MoneyDisplayType.INCOME
+    val typeColor = if (isExpense) financialColors.expense else financialColors.income
+    val typeIcon = when (item.type) {
+        BudgetItemType.EXPENSE -> Icons.AutoMirrored.Filled.TrendingDown
+        BudgetItemType.INCOME -> Icons.AutoMirrored.Filled.TrendingUp
+        BudgetItemType.REIMBURSEMENT -> Icons.Default.Replay
     }
-    val scale by animateFloatAsState(
-        targetValue = if (isDragging) 1.04f else 1f,
-        animationSpec = minicashSpatialSpec(),
-        label = "budget_card_drag"
-    )
     val dateFormat = remember { appDateFormat("dd/MM", "MM/dd") }
-    val subtitle = buildString {
-        append(item.type.displayName)
-        item.dueDate?.let { append(" • ").append(dateFormat.format(Date(it))) }
-    }
+    val dateLabel = item.dueDate?.let { dateFormat.format(Date(it)) }
 
     MinicashCard(
         level = CardTonalLevel.LOW,
         shape = MinicashShapes.Card,
         containerColor = containerColor,
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(BUDGET_CARD_HEIGHT)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 14.dp, top = 10.dp, end = 10.dp, bottom = 10.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = item.concept,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (item.isPaid) colorScheme.onSurfaceVariant else colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        // Sin recorte: el círculo visible va en la esquina y un clip circular de 48 dp lo cortaría;
-                        // la onda de toque no acotada se dibuja alrededor sin tocar su forma
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(bounded = false, radius = 24.dp),
-                            onClick = onToggleExecuted
-                        ),
-                    contentAlignment = Alignment.TopEnd
+                Surface(
+                    shape = CircleShape,
+                    color = typeColor.copy(alpha = 0.2f),
+                    modifier = Modifier.size(32.dp)
                 ) {
-                    // Al marcarla pagada el círculo se transforma en un sello festoneado de 12 lóbulos y la palomita "salta"
-                    val checkMorph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie12Sided) }
-                    val morphProgress by animateFloatAsState(
-                        targetValue = if (item.isPaid) 1f else 0f,
-                        animationSpec = minicashFastSpatialSpec(),
-                        label = "check_morph"
-                    )
-                    val checkPop by animateFloatAsState(
-                        targetValue = if (item.isPaid) 1f else 0.85f,
-                        animationSpec = minicashFastSpatialSpec(),
-                        label = "check_pop"
-                    )
-                    val checkColor by animateColorAsState(
-                        targetValue = if (item.isPaid) colorScheme.primary else colorScheme.surfaceContainerHighest,
-                        animationSpec = minicashEffectsSpec(),
-                        label = "check_color"
-                    )
-                    Surface(
-                        shape = MorphShape(checkMorph, morphProgress.coerceIn(0f, 1f)),
-                        color = checkColor,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = if (item.isPaid) stringResource(R.string.budget_mark_pending) else stringResource(R.string.budget_mark_done),
-                                tint = if (item.isPaid) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .size(18.dp)
-                                    .graphicsLayer {
-                                        scaleX = checkPop
-                                        scaleY = checkPop
-                                    }
-                            )
-                        }
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = typeIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = typeColor.asIconTint()
+                        )
                     }
                 }
+                if (item.isPaid) {
+                    Surface(shape = CircleShape, color = colorScheme.surfaceContainerHighest) {
+                        Text(
+                            text = stringResource(R.string.budget_executed_chip),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = spacing.small, vertical = 2.dp)
+                        )
+                    }
+                } else if (dateLabel != null) {
+                    Text(
+                        text = dateLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurfaceVariant
+                    )
+                }
             }
+            Text(
+                text = item.concept,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (item.isPaid) colorScheme.onSurfaceVariant else colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = if (item.isPaid && dateLabel != null) "${item.type.displayName} • $dateLabel" else item.type.displayName,
+                style = MaterialTheme.typography.labelSmall,
+                color = colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             MoneyTextView(
                 amountCents = item.amount,
                 type = displayType,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
+                autoSizeMin = 12.sp,
                 modifier = Modifier.alpha(if (item.isPaid) 0.7f else 1f)
             )
+            if (item.isPaid) {
+                MinicashFilledButton(
+                    onClick = onToggleExecuted,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorScheme.secondaryContainer,
+                        contentColor = colorScheme.onSecondaryContainer
+                    ),
+                    contentPadding = PaddingValues(horizontal = spacing.medium, vertical = spacing.extraSmall)
+                ) {
+                    Text(stringResource(R.string.budget_reactivate))
+                }
+            } else {
+                MinicashFilledButton(
+                    onClick = onToggleExecuted,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = spacing.medium, vertical = spacing.extraSmall)
+                ) {
+                    Text(stringResource(if (isExpense) R.string.budget_pay else R.string.budget_receive))
+                }
+            }
         }
     }
 }
@@ -1242,33 +1220,18 @@ fun CopyFortnightSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val uiState by viewModel.uiState.collectAsState()
 
-    val currentKey = uiState.fortnightKey
-    val parts = remember(currentKey) { currentKey.split("-") }
-    val defaultDestYear = parts.getOrNull(0)?.toIntOrNull() ?: Calendar.getInstance().get(Calendar.YEAR)
-    val defaultDestMonth = parts.getOrNull(1)?.toIntOrNull() ?: (Calendar.getInstance().get(Calendar.MONTH) + 1)
-    val defaultDestQ = parts.getOrNull(2)?.replace("Q", "")?.toIntOrNull() ?: 1
-
-    var destYear by remember { mutableIntStateOf(defaultDestYear) }
-    var destMonth by remember { mutableIntStateOf(defaultDestMonth) }
-    var destFortnight by remember { mutableIntStateOf(defaultDestQ) }
-
-    // Origen sugerido: la quincena inmediata anterior a la de destino
-    val (suggestedYear, suggestedMonth) = if (defaultDestQ == 1) shiftYearMonth(defaultDestYear, defaultDestMonth, -1) else defaultDestYear to defaultDestMonth
-    var sourceYear by remember { mutableIntStateOf(suggestedYear) }
-    var sourceMonth by remember { mutableIntStateOf(suggestedMonth) }
-    var sourceFortnight by remember { mutableIntStateOf(if (defaultDestQ == 1) 2 else 1) }
+    // Destino: la quincena que se está viendo; origen sugerido: la inmediata anterior
+    val current = remember(uiState.fortnightKey) { Fortnight.parse(uiState.fortnightKey) ?: Fortnight.containing(java.time.LocalDate.now()) }
+    var dest by remember { mutableStateOf(current) }
+    var source by remember { mutableStateOf(current.shifted(-1)) }
 
     val monthNames = remember {
         (1..12).map { java.time.Month.of(it).getDisplayName(java.time.format.TextStyle.FULL, com.uramos.minicash.ui.utils.appLocale()).replaceFirstChar { c -> c.uppercase() } }
     }
     fun label(year: Int, month: Int) = "${monthNames[month - 1].take(3)} $year"
 
-    val sourceKey = remember(sourceYear, sourceMonth, sourceFortnight) {
-        String.format(Locale.US, "%04d-%02d-Q%d", sourceYear, sourceMonth, sourceFortnight)
-    }
-    val destKey = remember(destYear, destMonth, destFortnight) {
-        String.format(Locale.US, "%04d-%02d-Q%d", destYear, destMonth, destFortnight)
-    }
+    val sourceKey = source.key
+    val destKey = dest.key
 
     var sourceItems by remember { mutableStateOf<List<BudgetItemEntity>>(emptyList()) }
     var duplicateIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -1310,19 +1273,19 @@ fun CopyFortnightSheet(
 
             BudgetPeriodBar(
                 leadingLabel = stringResource(R.string.common_from),
-                monthLabel = label(sourceYear, sourceMonth),
-                fortnight = sourceFortnight,
-                onPreviousMonth = { shiftYearMonth(sourceYear, sourceMonth, -1).let { sourceYear = it.first; sourceMonth = it.second } },
-                onNextMonth = { shiftYearMonth(sourceYear, sourceMonth, 1).let { sourceYear = it.first; sourceMonth = it.second } },
-                onSelectFortnight = { sourceFortnight = it }
+                monthLabel = label(source.year, source.month),
+                fortnight = source.half,
+                onPrevious = { source = source.shifted(-1) },
+                onNext = { source = source.shifted(1) },
+                onSelectFortnight = { source = source.copy(half = it) }
             )
             BudgetPeriodBar(
                 leadingLabel = stringResource(R.string.common_to),
-                monthLabel = label(destYear, destMonth),
-                fortnight = destFortnight,
-                onPreviousMonth = { shiftYearMonth(destYear, destMonth, -1).let { destYear = it.first; destMonth = it.second } },
-                onNextMonth = { shiftYearMonth(destYear, destMonth, 1).let { destYear = it.first; destMonth = it.second } },
-                onSelectFortnight = { destFortnight = it }
+                monthLabel = label(dest.year, dest.month),
+                fortnight = dest.half,
+                onPrevious = { dest = dest.shifted(-1) },
+                onNext = { dest = dest.shifted(1) },
+                onSelectFortnight = { dest = dest.copy(half = it) }
             )
 
             if (isSameKey) {
@@ -1425,8 +1388,8 @@ fun CopyFortnightSheet(
                     viewModel.copyFortnight(
                         sourceKey = sourceKey,
                         targetKey = destKey,
-                        targetYear = destYear,
-                        targetMonth = destMonth,
+                        targetYear = dest.year,
+                        targetMonth = dest.month,
                         itemIds = selectedIds
                     ) { count ->
                         onConfirmed(count)
@@ -1449,4 +1412,3 @@ fun CopyFortnightSheet(
 }
 
 /** Alto de la tarjeta de partida en la cuadrícula de Gastos fijos. */
-private val BUDGET_CARD_HEIGHT = 92.dp

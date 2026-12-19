@@ -43,4 +43,9 @@
     <string name="budget_tx_note_typed">Payday (%1$s): %2$s</string>
     <string name="budget_available">Available · %1$d%% paid</string>
     <string name="budget_fortnight_chip">#%1$d</string>
+    <string name="budget_pay">Pay</string>
+    <string name="budget_receive">Receive</string>
+    <string name="budget_executed_chip">✓ Done</string>
+    <string name="budget_prev_fortnight">Previous pay period</string>
+    <string name="budget_next_fortnight">Next pay period</string>
 </resources>

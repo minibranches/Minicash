@@ -23,12 +23,17 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 @Immutable
@@ -66,33 +71,23 @@ class BudgetViewModel(
     val categories: StateFlow<List<CategoryEntity>> = (categoryDao?.getAllActiveCategories() ?: kotlinx.coroutines.flow.flowOf(emptyList()))
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    private val initialCalendar = Calendar.getInstance().apply {
-        if (get(Calendar.DAY_OF_MONTH) <= 15) {
-            add(Calendar.MONTH, -1)
+    /** Quincena que se ve; nula mientras se decide con cuál abrir (ver [defaultFortnight]). */
+    private val selected = MutableStateFlow<Fortnight?>(null)
+
+    init {
+        viewModelScope.launch {
+            val today = LocalDate.now()
+            val lastPaid = Fortnight.containing(today).shifted(-1)
+            val items = budgetDao.getItemsByFortnightList(lastPaid.key)
+            selected.value = defaultFortnight(today) { items }
         }
     }
-    
-    private val currentCalendar = MutableStateFlow(initialCalendar)
-    private val selectedFortnight = MutableStateFlow(
-        if (Calendar.getInstance().get(Calendar.DAY_OF_MONTH) <= 15) 2 else 1
-    )
 
-    val uiState: StateFlow<BudgetUiState> = combine(
-        currentCalendar,
-        selectedFortnight
-    ) { cal, q ->
-        val year = cal.get(Calendar.YEAR)
-        val month = cal.get(Calendar.MONTH) + 1
-        val key = String.format(Locale.US, "%04d-%02d-Q%d", year, month, q)
-
-        val monthFormat = appDateFormat("MMMM yyyy")
-        val label = monthFormat.format(cal.time).replaceFirstChar { it.uppercase() }
-
-        Triple(key, label, q)
-    }.flatMapLatest { (key, label, q) ->
-        budgetDao.getItemsByFortnight(key).combine(
-            MutableStateFlow(Pair(key, label))
-        ) { items, pair ->
+    val uiState: StateFlow<BudgetUiState> = selected.filterNotNull().flatMapLatest { fortnight ->
+        val monthDate = Date.from(LocalDate.of(fortnight.year, fortnight.month, 1).atStartOfDay(ZoneId.systemDefault()).toInstant())
+        val label = appDateFormat("MMMM yyyy").format(monthDate).replaceFirstChar { it.uppercase() }
+        budgetDao.getItemsByFortnight(fortnight.key).map { unsorted ->
+            val items = sortBudgetItems(unsorted)
             val executedIncome = items.filter { it.type == BudgetItemType.INCOME && it.isPaid }.sumOf { it.amount }
             val executedReimbursement = items.filter { it.type == BudgetItemType.REIMBURSEMENT && it.isPaid }.sumOf { it.amount }
             val paidExpense = items.filter { it.type == BudgetItemType.EXPENSE && it.isPaid }.sumOf { it.amount }
@@ -104,9 +99,9 @@ class BudgetViewModel(
             val projectedFree = (expectedIncome + expectedReimbursement) - expectedExpense
 
             BudgetUiState(
-                currentMonthLabel = pair.second,
-                selectedFortnight = q,
-                fortnightKey = pair.first,
+                currentMonthLabel = label,
+                selectedFortnight = fortnight.half,
+                fortnightKey = fortnight.key,
                 summary = BudgetSummary(
                     executedIncome = executedIncome,
                     executedReimbursement = executedReimbursement,
@@ -123,22 +118,18 @@ class BudgetViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BudgetUiState(isLoading = true))
 
-    fun selectFortnight(fortnight: Int) {
-        selectedFortnight.value = fortnight
+    /** Elige la primera o la segunda quincena del mes que se está viendo. */
+    fun selectFortnight(half: Int) {
+        selected.update { it?.copy(half = half) }
     }
 
-    fun nextMonth() {
-        val next = (currentCalendar.value.clone() as Calendar).apply {
-            add(Calendar.MONTH, 1)
-        }
-        currentCalendar.value = next
+    /** Las flechas avanzan y retroceden de quincena en quincena, pasando de mes cuando toca. */
+    fun nextFortnight() {
+        selected.update { it?.shifted(1) }
     }
 
-    fun previousMonth() {
-        val prev = (currentCalendar.value.clone() as Calendar).apply {
-            add(Calendar.MONTH, -1)
-        }
-        currentCalendar.value = prev
+    fun previousFortnight() {
+        selected.update { it?.shifted(-1) }
     }
 
     suspend fun getItemsForFortnightList(sourceKey: String): List<BudgetItemEntity> {
@@ -160,23 +151,7 @@ class BudgetViewModel(
                 .filter { itemIds == null || it.id in itemIds }
             if (sourceItems.isNotEmpty()) {
                 val clonedItems = sourceItems.map { item ->
-                    val newDueDate = item.dueDate?.let { origDueDate ->
-                        val origCal = Calendar.getInstance().apply { timeInMillis = origDueDate }
-                        val dayOfMonth = origCal.get(Calendar.DAY_OF_MONTH)
-                        val hour = origCal.get(Calendar.HOUR_OF_DAY)
-                        val minute = origCal.get(Calendar.MINUTE)
-
-                        val targetCal = Calendar.getInstance().apply {
-                            clear()
-                            set(Calendar.YEAR, targetYear)
-                            set(Calendar.MONTH, targetMonth - 1)
-                            val maxDay = getActualMaximum(Calendar.DAY_OF_MONTH)
-                            set(Calendar.DAY_OF_MONTH, dayOfMonth.coerceAtMost(maxDay))
-                            set(Calendar.HOUR_OF_DAY, hour)
-                            set(Calendar.MINUTE, minute)
-                        }
-                        targetCal.timeInMillis
-                    }
+                    val newDueDate = item.dueDate?.let { shiftDueDate(it, sourceKey, targetYear, targetMonth) }
 
                     item.copy(
                         id = 0,
@@ -247,15 +222,6 @@ class BudgetViewModel(
     fun toggleItemPaid(item: BudgetItemEntity) {
         viewModelScope.launch {
             budgetDao.updateItem(item.copy(isPaid = !item.isPaid))
-        }
-    }
-
-    /** Guarda el orden definitivo de las partidas al terminar de arrastrar. */
-    fun saveItemOrder(orderedIds: List<Long>) {
-        viewModelScope.launch {
-            val byId = uiState.value.items.associateBy { it.id }
-            val reindexed = orderedIds.mapIndexedNotNull { index, id -> byId[id]?.copy(displayOrder = index) }
-            if (reindexed.isNotEmpty()) budgetDao.updateItems(reindexed)
         }
     }
 
