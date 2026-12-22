@@ -80,6 +80,7 @@
     <string name="acc_management">Gestión de cuentas y saldos</string>
     <string name="acc_drag_cd">Mantén presionado y arrastra para reordenar</string>
     <string name="acc_visibility">Visibilidad</string>
+    <string name="acc_delete_in_use">No se puede eliminar \'%1$s\': tiene movimientos. Puedes ocultarla de Inicio.</string>
     <string name="acc_delete_title">¿Eliminar cuenta?</string>
     <string name="acc_delete_text">¿Estás seguro de eliminar la cuenta \'%1$s\'? Esta acción eliminará permanentemente la cuenta.</string>
     <string name="cat_search">Buscar categorías...</string>
@@ -149,6 +150,12 @@
     <string name="backup_restore">Restaurar copia</string>
     <string name="backup_restore_sub">Reemplaza los datos actuales con los de un archivo</string>
     <string name="backup_note">La copia es un archivo JSON completo de la app: cuentas, categorías, movimientos, quincenas, créditos con sus instituciones y tus ajustes. Restaurar reemplaza todo lo que hay ahora; antes se guarda una copia interna de lo actual.</string>
+    <string name="backup_internal">Copias guardadas en la app</string>
+    <string name="backup_internal_sub">Automáticas y previas a restaurar o borrar</string>
+    <string name="backup_internal_empty">Aún no hay copias guardadas en la app.</string>
+    <string name="backup_internal_auto">Copia automática</string>
+    <string name="backup_internal_safety">Antes de restaurar o borrar</string>
+    <string name="backup_internal_save_cd">Guardar como archivo</string>
     <string name="backup_section_auto">Respaldo automático</string>
     <string name="backup_daily">Respaldo diario</string>
     <string name="backup_daily_on">Programado todos los días a las %1$s hrs</string>

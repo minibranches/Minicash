@@ -2,7 +2,7 @@ package com.uramos.minicash.ui.screens.settings
 
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.ui.utils.refreshLimitLabel
 import com.uramos.minicash.ui.utils.deviceMaxRefreshRate
 import com.uramos.minicash.ui.utils.coerceRefreshLimit
@@ -32,7 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,7 +57,7 @@ fun AppearanceSettingsScreen(
     onBackClick: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberMinicashHaptics()
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -144,7 +144,7 @@ fun AppearanceSettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        val navBarStyle by viewModel.navBarStyle.collectAsState()
+                        val navBarStyle by viewModel.navBarStyle.collectAsStateWithLifecycle()
                         MinicashSegmentedChoice(
                             options = listOf(NavBarStyle.INTEGRATED, NavBarStyle.FLOATING),
                             isSelected = { navBarStyle == it },
@@ -295,7 +295,7 @@ fun AppearanceSettingsScreen(
             }
             item {
                 val context = androidx.compose.ui.platform.LocalContext.current
-                val refreshLimit by viewModel.refreshRateLimit.collectAsState()
+                val refreshLimit by viewModel.refreshRateLimit.collectAsStateWithLifecycle()
                 val options = remember { availableRefreshLimits(deviceMaxRefreshRate(context)) }
                 MinicashCard(
                     level = CardTonalLevel.LOW,

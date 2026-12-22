@@ -1,8 +1,8 @@
 package com.uramos.minicash.ui.screens.onboarding
 
 import com.uramos.minicash.ui.components.MinicashSegmentedChoice
-import com.uramos.minicash.ui.utils.setAppLanguage
-import com.uramos.minicash.ui.utils.AppLanguage
+import com.uramos.minicash.i18n.setAppLanguage
+import com.uramos.minicash.i18n.AppLanguage
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
@@ -84,7 +84,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -111,8 +111,8 @@ import com.uramos.minicash.ui.components.MinicashTextButton
 import com.uramos.minicash.ui.theme.LocalAnimationRestriction
 import com.uramos.minicash.ui.theme.minicashSpatialSpec
 import com.uramos.minicash.ui.transactions.KeypadButton
-import com.uramos.minicash.ui.utils.toCents
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCents
+import com.uramos.minicash.i18n.toCurrencyFormat
 import kotlin.math.ceil
 import kotlinx.coroutines.launch
 
@@ -124,7 +124,7 @@ fun OnboardingScreen(
     viewModel: OnboardingViewModel,
     onFinished: () -> Unit
 ) {
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState(pageCount = { PAGE_COUNT })
     val scope = rememberCoroutineScope()
     val haptics = rememberMinicashHaptics()

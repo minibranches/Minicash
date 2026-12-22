@@ -80,6 +80,7 @@
     <string name="acc_management">Account and balance management</string>
     <string name="acc_drag_cd">Press and hold and drag to reorder</string>
     <string name="acc_visibility">Visibility</string>
+    <string name="acc_delete_in_use">\'%1$s\' can\'t be deleted: it has transactions. You can hide it from Home.</string>
     <string name="acc_delete_title">Delete account?</string>
     <string name="acc_delete_text">Are you sure you want to delete the account \'%1$s\'? This will permanently delete the account.</string>
     <string name="cat_search">Search categories...</string>
@@ -149,6 +150,12 @@
     <string name="backup_restore">Restore backup</string>
     <string name="backup_restore_sub">Replaces current data with that of a file</string>
     <string name="backup_note">The backup is a complete JSON file of the app: accounts, categories, transactions, paydays, credits with their institutions and your settings. Restoring replaces everything that is there now; an internal copy of the current data is saved first.</string>
+    <string name="backup_internal">Backups stored in the app</string>
+    <string name="backup_internal_sub">Automatic and pre-restore or pre-erase</string>
+    <string name="backup_internal_empty">There are no backups stored in the app yet.</string>
+    <string name="backup_internal_auto">Automatic backup</string>
+    <string name="backup_internal_safety">Before restoring or erasing</string>
+    <string name="backup_internal_save_cd">Save as file</string>
     <string name="backup_section_auto">Automatic backup</string>
     <string name="backup_daily">Daily backup</string>
     <string name="backup_daily_on">Scheduled every day at %1$s</string>

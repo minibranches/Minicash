@@ -35,6 +35,9 @@ interface BudgetDao {
     @Update
     suspend fun updateItems(items: List<BudgetItemEntity>)
 
+    @Query("UPDATE budget_items SET isPaid = 1 WHERE id = :id")
+    suspend fun markPaid(id: Long)
+
     @Delete
     suspend fun deleteItem(item: BudgetItemEntity)
 }

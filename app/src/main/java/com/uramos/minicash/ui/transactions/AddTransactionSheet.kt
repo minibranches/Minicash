@@ -1,6 +1,7 @@
 package com.uramos.minicash.ui.transactions
 
-import com.uramos.minicash.ui.utils.AppStrings
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.data.util.overdraftBalance
@@ -110,7 +111,7 @@ import com.uramos.minicash.ui.theme.MinicashShapes
 import com.uramos.minicash.ui.theme.MinicashThemeExtensions
 import com.uramos.minicash.ui.utils.getCategoryIcon
 import com.uramos.minicash.ui.utils.getIconVectorByName
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import kotlinx.coroutines.delay
 import kotlin.math.roundToLong
 
@@ -122,9 +123,9 @@ fun AddTransactionSheet(
     onDismiss: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
-    val accounts by viewModel.accounts.collectAsState()
-    val categories by viewModel.categories.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
     val haptics = rememberMinicashHaptics()
     val view = androidx.compose.ui.platform.LocalView.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -133,8 +134,11 @@ fun AddTransactionSheet(
 
     
 
+    // Una sola vez: tras un giro no debe pisar el tipo que se haya cambiado dentro de la hoja
+    var initialTypeApplied by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialType) {
-        if (initialType != null) {
+        if (initialType != null && !initialTypeApplied) {
+            initialTypeApplied = true
             viewModel.onTypeChange(initialType)
         }
     }

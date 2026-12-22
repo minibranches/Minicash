@@ -14,7 +14,7 @@ enum class CsvRange(@androidx.annotation.StringRes val labelRes: Int) {
     THIS_YEAR(com.uramos.minicash.R.string.csv_range_this_year),
     ALL(com.uramos.minicash.R.string.csv_range_all);
 
-    val label: String get() = com.uramos.minicash.ui.utils.AppStrings.get(labelRes)
+    val label: String get() = com.uramos.minicash.i18n.AppStrings.get(labelRes)
 
     /** Si el movimiento de fecha [dateMillis] cae dentro del periodo, contando hasta el final de hoy. */
     fun contains(dateMillis: Long, today: LocalDate, zone: ZoneId): Boolean {

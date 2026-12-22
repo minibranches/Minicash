@@ -1,9 +1,9 @@
 package com.uramos.minicash.ui.screens.credits
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
 import com.uramos.minicash.ui.utils.monthKey
-import com.uramos.minicash.ui.utils.toCents
+import com.uramos.minicash.i18n.toCents
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

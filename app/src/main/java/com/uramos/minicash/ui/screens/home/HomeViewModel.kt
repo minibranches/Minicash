@@ -1,10 +1,10 @@
 package com.uramos.minicash.ui.screens.home
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.data.Ledger
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
-import com.uramos.minicash.ui.utils.appDateFormat
-import com.uramos.minicash.data.util.removeTransactions
+import com.uramos.minicash.i18n.appLocale
+import com.uramos.minicash.i18n.appDateFormat
 import com.uramos.minicash.ui.screens.account.transactionsOfAccount
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.asSharedFlow
@@ -70,6 +70,7 @@ data class PreviousMonthExpense(
 )
 
 class HomeViewModel(
+    private val ledger: Ledger,
     private val accountDao: AccountDao,
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
@@ -90,6 +91,10 @@ class HomeViewModel(
     /** Movimientos que tocan una cuenta (como origen o destino), del más reciente al más antiguo. */
     fun accountTransactions(accountId: Long): Flow<List<TransactionEntity>> =
         transactionDao.getAllTransactions().map { transactionsOfAccount(it, accountId) }
+
+    /** Todas las cuentas, también las ocultas de Inicio: las usan la edición y los nombres en las filas. */
+    val allAccounts: StateFlow<List<AccountEntity>> = accountDao.getAllAccounts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val categories: StateFlow<List<CategoryEntity>> = categoryDao.getAllActiveCategories()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -296,48 +301,30 @@ class HomeViewModel(
         viewModelScope.launch {
             val selectedTxs = uiState.value.recentTransactions.filter { it.id in _selectedIds.value }
             if (selectedTxs.isNotEmpty()) {
-                removeTransactions(accountDao, transactionDao, selectedTxs)
+                ledger.remove(selectedTxs)
                 _deletedEvents.emit(selectedTxs)
             }
             clearSelection()
         }
     }
 
-    fun updateTransaction(original: TransactionEntity, updated: TransactionEntity, onSuccess: () -> Unit = {}) {
+    fun updateTransaction(updated: TransactionEntity, onSuccess: () -> Unit = {}) {
         viewModelScope.launch {
-            when (original.type) {
-                TransactionType.INCOME -> accountDao.updateBalance(original.sourceAccountId, -original.amount)
-                TransactionType.EXPENSE -> accountDao.updateBalance(original.sourceAccountId, original.amount)
-                TransactionType.TRANSFER -> {
-                    accountDao.updateBalance(original.sourceAccountId, original.amount)
-                    original.destinationAccountId?.let { destId -> accountDao.updateBalance(destId, -original.amount) }
-                }
-            }
-
-            when (updated.type) {
-                TransactionType.INCOME -> accountDao.updateBalance(updated.sourceAccountId, updated.amount)
-                TransactionType.EXPENSE -> accountDao.updateBalance(updated.sourceAccountId, -updated.amount)
-                TransactionType.TRANSFER -> {
-                    accountDao.updateBalance(updated.sourceAccountId, -updated.amount)
-                    updated.destinationAccountId?.let { destId -> accountDao.updateBalance(destId, updated.amount) }
-                }
-            }
-
-            transactionDao.updateTransaction(updated)
+            ledger.update(updated)
             onSuccess()
         }
     }
 
     fun deleteTransaction(transaction: TransactionEntity) {
         viewModelScope.launch {
-            removeTransactions(accountDao, transactionDao, listOf(transaction))
+            ledger.remove(listOf(transaction))
             _deletedEvents.emit(listOf(transaction))
         }
     }
 
     /** Deshace un borrado: la pantalla lo pide desde el aviso con "Deshacer". */
     fun restoreTransactions(transactions: List<TransactionEntity>) {
-        viewModelScope.launch { com.uramos.minicash.data.util.restoreTransactions(accountDao, transactionDao, transactions) }
+        viewModelScope.launch { ledger.restore(transactions) }
     }
 }
 

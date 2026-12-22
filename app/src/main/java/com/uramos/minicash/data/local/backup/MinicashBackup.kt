@@ -27,3 +27,7 @@ data class MinicashBackup(
     val creditInstitutions: List<CreditInstitutionEntity>? = null,
     val preferences: PreferencesSnapshot? = null
 )
+
+/** Sin ningún dato de la persona; los ajustes no cuentan. */
+fun MinicashBackup.isEmpty(): Boolean = accounts.isEmpty() && categories.isEmpty() && transactions.isEmpty() &&
+    budgetItems.isEmpty() && credits.isEmpty() && creditInstitutions.isNullOrEmpty()

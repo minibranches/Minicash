@@ -1,9 +1,9 @@
 package com.uramos.minicash.ui.screens.reports
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
+import com.uramos.minicash.i18n.appLocale
 import com.uramos.minicash.ui.components.InsightCard
 import com.uramos.minicash.ui.components.StatPill
 import com.uramos.minicash.ui.theme.screenBackground
@@ -44,7 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,8 +75,8 @@ import com.uramos.minicash.ui.components.MoneyDisplayType
 import com.uramos.minicash.ui.components.MoneyTextView
 import com.uramos.minicash.ui.theme.MinicashThemeExtensions
 import com.uramos.minicash.ui.utils.MinicashColorUtils
-import com.uramos.minicash.ui.utils.toCompactCurrency
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCompactCurrency
+import com.uramos.minicash.i18n.toCurrencyFormat
 import java.time.YearMonth
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
@@ -101,7 +101,7 @@ fun ReportsScreen(
     onBackClick: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val fadeListState = rememberLazyListState()

@@ -1,6 +1,6 @@
 package com.uramos.minicash.ui.screens.home
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.ui.theme.MinicashShapes
@@ -48,7 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import kotlin.math.roundToInt
 
 @Composable

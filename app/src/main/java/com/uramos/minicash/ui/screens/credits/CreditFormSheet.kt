@@ -1,11 +1,12 @@
 package com.uramos.minicash.ui.screens.credits
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.ui.components.centsToExpression
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
-import com.uramos.minicash.ui.utils.appDateFormat
+import com.uramos.minicash.i18n.appLocale
+import com.uramos.minicash.i18n.appDateFormat
 import com.uramos.minicash.ui.theme.sheetBackground
 import com.uramos.minicash.ui.components.GuardedModalBottomSheet
 import com.uramos.minicash.ui.components.MinicashAlertDialog
@@ -101,7 +102,7 @@ import com.uramos.minicash.ui.utils.asIconTint
 import com.uramos.minicash.ui.utils.normalizeLocalToUtcMillis
 import com.uramos.minicash.ui.utils.normalizeUtcToLocalMillis
 import com.uramos.minicash.ui.utils.rememberMinicashHaptics
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -145,10 +146,7 @@ fun CreditFormSheet(
     val isEdit = credit != null
 
     val initialMonthly = remember(credit) {
-        credit?.monthlyAmount?.let { cents ->
-            val amount = cents / 100.0
-            if (amount % 1 == 0.0) amount.toLong().toString() else String.format(Locale.US, "%.2f", amount)
-        } ?: ""
+        credit?.monthlyAmount?.let(::centsToExpression) ?: ""
     }
     val initialPrice = remember(credit) {
         credit?.originalPrice?.takeIf { it > 0 }?.let { String.format(Locale.US, "%.2f", it / 100.0) } ?: ""

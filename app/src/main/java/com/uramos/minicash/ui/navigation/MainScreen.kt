@@ -110,11 +110,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -182,10 +185,10 @@ fun MainScreen(
     reportsViewModel: ReportsViewModel,
     settingsViewModel: SettingsViewModel
 ) {
-    val settingsState by settingsViewModel.uiState.collectAsState()
+    val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val showBudgetTab = settingsState.showBudgetTab
     val showCreditsTab = settingsState.showCreditsTab
-    val navBarStyle by settingsViewModel.navBarStyle.collectAsState()
+    val navBarStyle by settingsViewModel.navBarStyle.collectAsStateWithLifecycle()
 
     // Inicio y Movimientos son fijos; Gastos fijos y Créditos solo si su módulo está activo.
     // Reportes y Ajustes se abren desde los íconos de arriba a la derecha de cada pestaña.
@@ -223,12 +226,14 @@ fun MainScreen(
     val creditsListState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     val settingsListState = androidx.compose.foundation.lazy.rememberLazyListState()
 
-    var showAddSheet by remember { mutableStateOf(false) }
-    var shortcutType by remember { mutableStateOf<TransactionType?>(null) }
-    var showAddBudgetItemFromMain by remember { mutableStateOf(false) }
-    var showAddCreditFromMain by remember { mutableStateOf(false) }
+    var showAddSheet by rememberSaveable { mutableStateOf(false) }
+    var shortcutType by rememberSaveable { mutableStateOf<TransactionType?>(null) }
+    var showAddBudgetItemFromMain by rememberSaveable { mutableStateOf(false) }
+    var showAddCreditFromMain by rememberSaveable { mutableStateOf(false) }
     // Pila de pantallas superpuestas (Reportes, Ajustes y sus subpantallas); vacía = se ven las pestañas
-    val routeStack = remember { mutableStateListOf<String>() }
+    val routeStack = rememberSaveable(saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() })) {
+        mutableStateListOf<String>()
+    }
     val activeRoute = routeStack.lastOrNull()
 
     // La barra flotante se oculta al bajar por la página y reaparece al subir, al cambiar de pestaña y en el tope
@@ -258,6 +263,7 @@ fun MainScreen(
                 "TRANSFER" -> TransactionType.TRANSFER
                 else -> TransactionType.EXPENSE
             }
+            addTransactionViewModel.forgetSettlement()
             shortcutType = type
             showAddSheet = true
             onShortcutActionHandled()
@@ -276,7 +282,7 @@ fun MainScreen(
     }
 
     // Pantallas superpuestas: eje X compartido; el gesto atrás predictivo arrastra la transición con el dedo
-    val routeTransitionState = remember { SeekableTransitionState<String?>(null) }
+    val routeTransitionState = remember { SeekableTransitionState(activeRoute) }
     val routeTransition = rememberTransition(routeTransitionState, label = "route_navigation_transition")
     LaunchedEffect(activeRoute) {
         if (routeTransitionState.currentState != activeRoute || routeTransitionState.targetState != activeRoute) {
@@ -447,8 +453,8 @@ fun MainScreen(
                                     listState = creditsListState,
                                     showAddDialogExternal = showAddCreditFromMain,
                                     onAddDialogExternalHandled = { showAddCreditFromMain = false },
-                                    onOpenAddTransactionForCredit = { amountCents, conceptStr, notesStr ->
-                                        addTransactionViewModel.prefillForCredit(amountCents, conceptStr, notesStr)
+                                    onOpenAddTransactionForCredit = { creditId, amountCents, conceptStr, notesStr ->
+                                        addTransactionViewModel.prefillForCredit(creditId, amountCents, conceptStr, notesStr)
                                         showAddSheet = true
                                     },
                                     onOpenReports = { routeStack.add(ROUTE_REPORTS) },

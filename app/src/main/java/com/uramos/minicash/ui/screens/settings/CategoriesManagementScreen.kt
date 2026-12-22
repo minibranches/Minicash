@@ -1,5 +1,6 @@
 package com.uramos.minicash.ui.screens.settings
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.ui.theme.minicashAnimateItem
@@ -65,7 +66,7 @@ fun CategoriesManagementScreen(
     onNavigateBack: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberMinicashHaptics()
 
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Gastos, 1: Ingresos

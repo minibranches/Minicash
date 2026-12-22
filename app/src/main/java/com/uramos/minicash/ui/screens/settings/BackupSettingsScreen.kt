@@ -1,6 +1,18 @@
 package com.uramos.minicash.ui.screens.settings
 
-import com.uramos.minicash.ui.utils.AppStrings
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material3.IconButton
+import com.uramos.minicash.data.local.backup.InternalBackup
+import com.uramos.minicash.data.local.backup.internalBackupsDir
+import com.uramos.minicash.data.local.backup.listInternalBackups
+import com.uramos.minicash.i18n.appDateFormat
+import java.io.File
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.ui.components.MinicashTimePickerDialog
@@ -55,7 +67,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,7 +103,7 @@ fun BackupSettingsScreen(
     onBackClick: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val haptics = rememberMinicashHaptics()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -102,6 +114,9 @@ fun BackupSettingsScreen(
     var showWipeDialog by remember { mutableStateOf(false) }
     var showCsvRangeDialog by remember { mutableStateOf(false) }
     var pendingCsvRange by remember { mutableStateOf(CsvRange.ALL) }
+    var internalBackups by remember { mutableStateOf<List<InternalBackup>?>(null) }
+    // Sobrevive a que la actividad se recree mientras el selector de archivos está abierto
+    var backupPathToSave by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(viewModel) {
         viewModel.messageEvent.collect { message ->
@@ -112,6 +127,14 @@ fun BackupSettingsScreen(
     val createDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri: Uri? -> uri?.let { viewModel.exportBackup(context, it) } }
+
+    val saveInternalLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        val path = backupPathToSave
+        if (uri != null && path != null) viewModel.exportInternalBackup(context, File(path), uri)
+        backupPathToSave = null
+    }
 
     val createCsvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv")
@@ -129,6 +152,23 @@ fun BackupSettingsScreen(
                 pendingCsvRange = range
                 val dateStr = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
                 createCsvLauncher.launch("minicash_movimientos_$dateStr.csv")
+            }
+        )
+    }
+
+    internalBackups?.let { backups ->
+        InternalBackupsDialog(
+            backups = backups,
+            onDismiss = { internalBackups = null },
+            onRestore = { backup ->
+                internalBackups = null
+                pendingRestoreUri = Uri.fromFile(backup.file)
+            },
+            onSave = { backup ->
+                internalBackups = null
+                backupPathToSave = backup.file.absolutePath
+                val dateStr = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date(backup.timestamp))
+                saveInternalLauncher.launch("minicash_backup_$dateStr.json")
             }
         )
     }
@@ -162,7 +202,7 @@ fun BackupSettingsScreen(
                         title = stringResource(R.string.backup_create),
                         subtitle = stringResource(R.string.backup_create_sub),
                         icon = Icons.Default.CloudUpload,
-                        index = 0, count = 2,
+                        index = 0, count = 3,
                         onClick = {
                             val dateStr = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
                             createDocumentLauncher.launch("minicash_backup_$dateStr.json")
@@ -172,8 +212,15 @@ fun BackupSettingsScreen(
                         title = stringResource(R.string.backup_restore),
                         subtitle = stringResource(R.string.backup_restore_sub),
                         icon = Icons.Default.CloudDownload,
-                        index = 1, count = 2,
+                        index = 1, count = 3,
                         onClick = { openDocumentLauncher.launch(arrayOf("application/json", "*/*")) }
+                    )
+                    MinicashOptionRow(
+                        title = stringResource(R.string.backup_internal),
+                        subtitle = stringResource(R.string.backup_internal_sub),
+                        icon = Icons.Default.History,
+                        index = 2, count = 3,
+                        onClick = { internalBackups = listInternalBackups(internalBackupsDir(context)) }
                     )
                 }
             }
@@ -223,7 +270,7 @@ fun BackupSettingsScreen(
             item {
                 val lastBackupText = remember(state.lastAutoBackupTimestamp) {
                     if (state.lastAutoBackupTimestamp > 0) {
-                        val formatted = com.uramos.minicash.ui.utils.appDateFormat("dd/MM/yyyy HH:mm", "MM/dd/yyyy HH:mm").format(Date(state.lastAutoBackupTimestamp))
+                        val formatted = com.uramos.minicash.i18n.appDateFormat("dd/MM/yyyy HH:mm", "MM/dd/yyyy HH:mm").format(Date(state.lastAutoBackupTimestamp))
                         AppStrings.get(R.string.backup_last, formatted)
                     } else {
                         AppStrings.get(R.string.backup_never)
@@ -366,6 +413,62 @@ fun BackupSettingsScreen(
             onDismiss = { showTimePickerDialog = false }
         )
     }
+}
+
+/** Copias que la app guardó sola: tocar una la restaura (con confirmación) y el ícono la guarda como archivo. */
+@Composable
+private fun InternalBackupsDialog(
+    backups: List<InternalBackup>,
+    onDismiss: () -> Unit,
+    onRestore: (InternalBackup) -> Unit,
+    onSave: (InternalBackup) -> Unit
+) {
+    MinicashAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.backup_internal), fontWeight = FontWeight.SemiBold) },
+        text = {
+            if (backups.isEmpty()) {
+                Text(stringResource(R.string.backup_internal_empty))
+            } else {
+                Column(
+                    modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    backups.forEachIndexed { index, backup ->
+                        Surface(
+                            onClick = { onRestore(backup) },
+                            shape = rememberSegmentedShape(index = index, count = backups.size),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = appDateFormat("dd/MM/yyyy HH:mm", "MM/dd/yyyy HH:mm").format(Date(backup.timestamp)),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            if (backup.automatic) R.string.backup_internal_auto else R.string.backup_internal_safety
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                                IconButton(onClick = { onSave(backup) }) {
+                                    Icon(Icons.Default.SaveAlt, contentDescription = stringResource(R.string.backup_internal_save_cd))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
+    )
 }
 
 /** Elige qué periodo de movimientos se exporta; al tocar una opción se abre el selector de archivos. */

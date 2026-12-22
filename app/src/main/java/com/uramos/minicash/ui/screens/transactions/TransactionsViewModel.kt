@@ -1,8 +1,8 @@
 package com.uramos.minicash.ui.screens.transactions
 
-import com.uramos.minicash.ui.utils.appLocale
-import com.uramos.minicash.ui.utils.appDateFormat
-import com.uramos.minicash.data.util.removeTransactions
+import com.uramos.minicash.data.Ledger
+import com.uramos.minicash.i18n.appLocale
+import com.uramos.minicash.i18n.appDateFormat
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -66,6 +66,7 @@ private data class TransactionFilters(
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 class TransactionsViewModel(
+    private val ledger: Ledger,
     private val transactionDao: TransactionDao,
     private val accountDao: AccountDao,
     private val categoryDao: CategoryDao,
@@ -207,7 +208,7 @@ class TransactionsViewModel(
         viewModelScope.launch {
             val selectedTxs = uiState.value.transactions.filter { it.id in _selectedIds.value }
             if (selectedTxs.isNotEmpty()) {
-                removeTransactions(accountDao, transactionDao, selectedTxs)
+                ledger.remove(selectedTxs)
                 _deletedEvents.emit(selectedTxs)
             }
             clearSelection()
@@ -299,41 +300,23 @@ class TransactionsViewModel(
         currentCalendar.value = prev
     }
 
-    fun updateTransaction(original: TransactionEntity, updated: TransactionEntity, onSuccess: () -> Unit = {}) {
+    fun updateTransaction(updated: TransactionEntity, onSuccess: () -> Unit = {}) {
         viewModelScope.launch {
-            when (original.type) {
-                TransactionType.INCOME -> accountDao.updateBalance(original.sourceAccountId, -original.amount)
-                TransactionType.EXPENSE -> accountDao.updateBalance(original.sourceAccountId, original.amount)
-                TransactionType.TRANSFER -> {
-                    accountDao.updateBalance(original.sourceAccountId, original.amount)
-                    original.destinationAccountId?.let { destId -> accountDao.updateBalance(destId, -original.amount) }
-                }
-            }
-
-            when (updated.type) {
-                TransactionType.INCOME -> accountDao.updateBalance(updated.sourceAccountId, updated.amount)
-                TransactionType.EXPENSE -> accountDao.updateBalance(updated.sourceAccountId, -updated.amount)
-                TransactionType.TRANSFER -> {
-                    accountDao.updateBalance(updated.sourceAccountId, -updated.amount)
-                    updated.destinationAccountId?.let { destId -> accountDao.updateBalance(destId, updated.amount) }
-                }
-            }
-
-            transactionDao.updateTransaction(updated)
+            ledger.update(updated)
             onSuccess()
         }
     }
 
     fun deleteTransaction(transaction: TransactionEntity) {
         viewModelScope.launch {
-            removeTransactions(accountDao, transactionDao, listOf(transaction))
+            ledger.remove(listOf(transaction))
             _deletedEvents.emit(listOf(transaction))
         }
     }
 
     /** Deshace un borrado: la pantalla lo pide desde el aviso con "Deshacer". */
     fun restoreTransactions(transactions: List<TransactionEntity>) {
-        viewModelScope.launch { com.uramos.minicash.data.util.restoreTransactions(accountDao, transactionDao, transactions) }
+        viewModelScope.launch { ledger.restore(transactions) }
     }
 }
 

@@ -1,9 +1,10 @@
 package com.uramos.minicash
 
+import com.uramos.minicash.ui.components.centsToExpression
 import com.uramos.minicash.ui.components.evaluateMathExpression
 import com.uramos.minicash.ui.components.processKeypadPress
-import com.uramos.minicash.ui.utils.toCents
-import com.uramos.minicash.ui.utils.toCompactCurrency
+import com.uramos.minicash.i18n.toCents
+import com.uramos.minicash.i18n.toCompactCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -58,6 +59,14 @@ class KeypadTest {
     fun evaluates() {
         assertEquals(7.5, evaluateMathExpression("5 + 2.5"), 0.0001)
         assertEquals(5.0, evaluateMathExpression("5."), 0.0001)
+    }
+
+    @Test
+    fun montosGrandesYConCentavosSeEscribenSinNotacionCientifica() {
+        assertEquals("10000000", centsToExpression(1_000_000_000))
+        assertEquals("12345678.90", centsToExpression(1_234_567_890))
+        assertEquals("19.99", centsToExpression(1999))
+        assertEquals("0.05", centsToExpression(5))
     }
 
     @Test

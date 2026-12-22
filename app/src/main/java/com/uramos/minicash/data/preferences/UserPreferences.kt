@@ -21,7 +21,7 @@ enum class ThemeMode(@androidx.annotation.StringRes val labelRes: Int) {
     LIGHT(com.uramos.minicash.R.string.theme_light),
     DARK(com.uramos.minicash.R.string.theme_dark);
 
-    val displayName: String get() = com.uramos.minicash.ui.utils.AppStrings.get(labelRes)
+    val displayName: String get() = com.uramos.minicash.i18n.AppStrings.get(labelRes)
 }
 
 enum class FontPreference {

@@ -1,6 +1,6 @@
 package com.uramos.minicash.ui.screens.transactions
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R

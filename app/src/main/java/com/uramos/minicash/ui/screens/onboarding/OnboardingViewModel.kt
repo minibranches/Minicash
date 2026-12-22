@@ -1,9 +1,10 @@
 package com.uramos.minicash.ui.screens.onboarding
 
-import com.uramos.minicash.ui.utils.toCents
+import com.uramos.minicash.ui.components.processKeypadPress
+import com.uramos.minicash.i18n.toCents
 import androidx.lifecycle.ViewModel
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.lifecycle.viewModelScope
 import com.uramos.minicash.data.local.dao.AccountDao
 import com.uramos.minicash.data.local.dao.CategoryDao
@@ -40,29 +41,7 @@ class OnboardingViewModel(
     }
 
     fun onKeypadPress(key: String) {
-        _uiState.update { state ->
-            val current = state.accountBalance
-            val newBalance = when (key) {
-                "⌫" -> if (current.isNotEmpty()) current.dropLast(1) else ""
-                "C" -> ""
-                "." -> {
-                    if (current.contains(".")) current
-                    else if (current.isEmpty()) "0."
-                    else "$current."
-                }
-                else -> { // Digits "0".."9"
-                    val dotIndex = current.indexOf('.')
-                    if (dotIndex != -1 && current.length > dotIndex + 2) {
-                        current // Máximo 2 decimales
-                    } else if (current == "0") {
-                        key
-                    } else {
-                        current + key
-                    }
-                }
-            }
-            state.copy(accountBalance = newBalance)
-        }
+        _uiState.update { it.copy(accountBalance = processKeypadPress(it.accountBalance, key)) }
     }
 
     fun toggleExpenseCategory(category: String) {

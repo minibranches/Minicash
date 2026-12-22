@@ -1,6 +1,7 @@
 package com.uramos.minicash.ui.transactions
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.ui.components.centsToExpression
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.data.util.overdraftBalance
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsets
 import com.uramos.minicash.ui.utils.normalizeLocalToUtcMillis
 import com.uramos.minicash.ui.components.evaluateMathExpression
-import com.uramos.minicash.ui.components.processKeypadPress
 import com.uramos.minicash.ui.theme.sheetBackground
 import com.uramos.minicash.ui.components.GuardedModalBottomSheet
 import com.uramos.minicash.ui.components.MinicashAlertDialog
@@ -121,14 +121,16 @@ import com.uramos.minicash.ui.transactions.CategorySelectionSheet
 import com.uramos.minicash.ui.transactions.KeypadButton
 import com.uramos.minicash.ui.utils.getCategoryIcon
 import com.uramos.minicash.ui.utils.getIconVectorByName
-import com.uramos.minicash.ui.utils.toCurrencyFormat
-import java.util.Locale
+import com.uramos.minicash.i18n.toCurrencyFormat
 import kotlin.math.roundToLong
 
-private fun onKeypadPressHandler(currentExpr: String, key: String): Pair<String, Double> {
-    val newExpr = processKeypadPress(currentExpr, key)
-    return Pair(newExpr, evaluateMathExpression(newExpr))
-}
+/**
+ * Destino de una transferencia al editarla. Sin elección, o si coincide con el origen, se propone otra cuenta. Si la
+ * elegida no está en la lista no se sustituye por otra: queda vacío y no se puede guardar hasta escoger una.
+ */
+internal fun editDestination(accounts: List<AccountEntity>, selectedId: Long?, sourceId: Long?): AccountEntity? =
+    if (selectedId == null || selectedId == sourceId) accounts.firstOrNull { it.id != sourceId }
+    else accounts.firstOrNull { it.id == selectedId }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -165,7 +167,7 @@ fun EditTransactionSheet(
 
     val initialAmountDouble = remember(transaction) { transaction.amount / 100.0 }
     var amountExpression by remember(transaction) {
-        mutableStateOf(if (transaction.amount % 100 == 0L) (transaction.amount / 100).toString() else String.format(Locale.US, "%.2f", initialAmountDouble))
+        mutableStateOf(centsToExpression(transaction.amount))
     }
     var calculatedAmount by remember(transaction) { mutableDoubleStateOf(initialAmountDouble) }
 
@@ -190,8 +192,7 @@ fun EditTransactionSheet(
         accounts.firstOrNull { it.id == selectedAccountId } ?: accounts.firstOrNull()
     }
     val selectedDestAccount = remember(accounts, selectedDestinationAccountId, selectedAccountId) {
-        accounts.firstOrNull { it.id == selectedDestinationAccountId && it.id != selectedAccount?.id }
-            ?: accounts.firstOrNull { it.id != selectedAccount?.id }
+        editDestination(accounts, selectedDestinationAccountId, selectedAccount?.id)
     }
     val selectedCategory = remember(categories, selectedCategoryId) {
         categories.firstOrNull { it.id == selectedCategoryId }
@@ -217,7 +218,7 @@ fun EditTransactionSheet(
         conceptText.isNotBlank()
     }
 
-    val initialAmountExpression = remember(transaction) { if (transaction.amount % 100 == 0L) (transaction.amount / 100).toString() else String.format(Locale.US, "%.2f", transaction.amount / 100.0) }
+    val initialAmountExpression = remember(transaction) { centsToExpression(transaction.amount) }
     val guard = rememberDiscardGuard(isDirty = type != transaction.type || amountExpression != initialAmountExpression || conceptText != parts.first || noteText != parts.second || selectedAccountId != transaction.sourceAccountId || selectedDestinationAccountId != transaction.destinationAccountId || selectedCategoryId != transaction.categoryId || selectedDateMillis != transaction.date, onDismiss = onDismiss)
     DiscardChangesDialog(guard)
         GuardedModalBottomSheet(

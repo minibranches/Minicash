@@ -2,7 +2,7 @@ package com.uramos.minicash.data.local.entities
 
 import androidx.annotation.StringRes
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 
 enum class TransactionType(@StringRes val labelRes: Int) {
     EXPENSE(R.string.tx_type_expense),

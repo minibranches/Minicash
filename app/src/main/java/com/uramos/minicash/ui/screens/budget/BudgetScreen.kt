@@ -1,16 +1,18 @@
 package com.uramos.minicash.ui.screens.budget
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uramos.minicash.ui.components.centsToExpression
 import com.uramos.minicash.ui.utils.asIconTint
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import com.uramos.minicash.ui.components.MinicashTonalButton
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
-import com.uramos.minicash.ui.utils.appDateFormat
+import com.uramos.minicash.i18n.appLocale
+import com.uramos.minicash.i18n.appDateFormat
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.uramos.minicash.ui.utils.rememberTabListBottomPadding
@@ -53,7 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
-import com.uramos.minicash.ui.utils.toCompactCurrency
+import com.uramos.minicash.i18n.toCompactCurrency
 import com.uramos.minicash.ui.components.WavyProgressIndicator
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -76,7 +78,7 @@ import com.uramos.minicash.ui.components.listEntrance
 import com.uramos.minicash.ui.components.rememberEntranceTracker
 import com.uramos.minicash.ui.components.DiscardChangesDialog
 import com.uramos.minicash.ui.components.rememberDiscardGuard
-import com.uramos.minicash.ui.utils.toCents
+import com.uramos.minicash.i18n.toCents
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -142,7 +144,7 @@ import com.uramos.minicash.ui.components.rememberSegmentedShape
 import com.uramos.minicash.ui.theme.LocalAnimationRestriction
 import com.uramos.minicash.ui.theme.MinicashThemeExtensions
 import com.uramos.minicash.ui.utils.formatTransactionDate
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -162,9 +164,9 @@ fun BudgetScreen(
     onOpenSettings: () -> Unit = {}
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
-    val accounts by viewModel.accounts.collectAsState()
-    val categories by viewModel.categories.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -369,10 +371,12 @@ fun BudgetScreen(
                 onDismiss = { itemToPay = null },
                 onConfirm = { createTx ->
                     haptics.confirm()
-                    viewModel.toggleItemPaid(item)
                     itemToPay = null
+                    // Con movimiento, se marca pagado al guardarlo; si se cierra la hoja, sigue pendiente
                     if (createTx && onOpenAddTransactionForBudgetItem != null) {
                         onOpenAddTransactionForBudgetItem(item)
+                    } else {
+                        viewModel.toggleItemPaid(item)
                     }
                 }
             )
@@ -969,7 +973,7 @@ fun EditBudgetItemSheet(
     onDelete: (item: BudgetItemEntity) -> Unit
 ) {
     var concept by remember { mutableStateOf(item.concept) }
-    val initialVal = remember(item) { (item.amount / 100.0).let { if (it % 1 == 0.0) it.toLong().toString() else it.toString() } }
+    val initialVal = remember(item) { centsToExpression(item.amount) }
     var amountExpression by remember { mutableStateOf(initialVal) }
     var calculatedAmount by remember { mutableDoubleStateOf(item.amount / 100.0) }
     var responsible by remember { mutableStateOf(item.responsible) }
@@ -1218,7 +1222,7 @@ fun CopyFortnightSheet(
 ) {
     val haptics = rememberMinicashHaptics()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Destino: la quincena que se está viendo; origen sugerido: la inmediata anterior
     val current = remember(uiState.fortnightKey) { Fortnight.parse(uiState.fortnightKey) ?: Fortnight.containing(java.time.LocalDate.now()) }
@@ -1226,7 +1230,7 @@ fun CopyFortnightSheet(
     var source by remember { mutableStateOf(current.shifted(-1)) }
 
     val monthNames = remember {
-        (1..12).map { java.time.Month.of(it).getDisplayName(java.time.format.TextStyle.FULL, com.uramos.minicash.ui.utils.appLocale()).replaceFirstChar { c -> c.uppercase() } }
+        (1..12).map { java.time.Month.of(it).getDisplayName(java.time.format.TextStyle.FULL, com.uramos.minicash.i18n.appLocale()).replaceFirstChar { c -> c.uppercase() } }
     }
     fun label(year: Int, month: Int) = "${monthNames[month - 1].take(3)} $year"
 

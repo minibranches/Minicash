@@ -36,7 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -80,7 +80,7 @@ fun HomeSettingsScreen(
     onBackClick: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val layout by viewModel.homeLayout.collectAsState()
+    val layout by viewModel.homeLayout.collectAsStateWithLifecycle()
     val haptics = rememberMinicashHaptics()
     val listState = rememberLazyListState()
     // Copia local del orden para que el arrastre se vea al instante; se guarda al soltar

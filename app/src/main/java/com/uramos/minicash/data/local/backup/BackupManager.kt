@@ -1,6 +1,6 @@
 package com.uramos.minicash.data.local.backup
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
 import android.content.Context
 import com.uramos.minicash.data.util.CsvRange
@@ -50,6 +50,10 @@ class BackupManager(
             val jsonString = context.contentResolver.openInputStream(uri)?.use { inputStream ->
                 inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             } ?: throw IOException(AppStrings.get(R.string.set_err_open_read))
+
+            if (!looksLikeMinicashBackup(jsonString)) {
+                throw IllegalArgumentException(AppStrings.get(R.string.set_msg_invalid_backup))
+            }
 
             val backup = try {
                 gson.fromJson(jsonString, MinicashBackup::class.java)
@@ -137,7 +141,7 @@ class BackupManager(
                 .filter { range.contains(it.date, today, zone) }
             val csv = buildTransactionsCsv(
                 transactions, accounts, categories, zone,
-                header = com.uramos.minicash.ui.utils.AppStrings.get(com.uramos.minicash.R.string.csv_header),
+                header = com.uramos.minicash.i18n.AppStrings.get(com.uramos.minicash.R.string.csv_header),
                 typeLabel = { it.displayName }
             )
             context.contentResolver.openOutputStream(uri)?.use { out ->
@@ -164,8 +168,18 @@ class BackupManager(
         }
     }
 
+    /** Saca una copia interna a un archivo elegido por la persona. */
+    suspend fun exportInternalBackup(context: Context, source: File, uri: Uri): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                source.inputStream().use { it.copyTo(out) }
+            } ?: throw IOException(AppStrings.get(R.string.set_err_open_write))
+            Unit
+        }
+    }
+
     private suspend fun writePreRestoreCopy(context: Context) {
-        val dir = File(context.filesDir, "backups").apply { mkdirs() }
+        val dir = internalBackupsDir(context).apply { mkdirs() }
         val file = File(dir, "$PRE_RESTORE_PREFIX${System.currentTimeMillis()}.json")
         file.writeText(gson.toJson(buildBackup(database, userPreferences)), Charsets.UTF_8)
         dir.listFiles { _, name -> name.startsWith(PRE_RESTORE_PREFIX) && name.endsWith(".json") }

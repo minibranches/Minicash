@@ -68,6 +68,10 @@ fun processKeypadPress(currentExpr: String, key: String): String {
     }
 }
 
+/** Un monto guardado, escrito como lo teclearía una persona: "1500" o "19.99", nunca en notación científica. */
+fun centsToExpression(cents: Long): String =
+    if (cents % 100 == 0L) (cents / 100).toString() else java.math.BigDecimal.valueOf(cents, 2).toPlainString()
+
 fun evaluateMathExpression(expression: String): Double {
     if (expression.isBlank()) return 0.0
     val clean = expression.replace('×', '*').replace('÷', '/').replace(',', '.').trim()

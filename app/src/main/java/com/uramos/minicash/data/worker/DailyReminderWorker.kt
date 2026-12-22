@@ -1,6 +1,6 @@
 package com.uramos.minicash.data.worker
 
-import com.uramos.minicash.ui.utils.localized
+import com.uramos.minicash.i18n.localized
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent

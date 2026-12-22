@@ -15,7 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import com.uramos.minicash.ui.theme.MinicashThemeExtensions
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 
 enum class MoneyDisplayType {
     INCOME,

@@ -1,11 +1,12 @@
 package com.uramos.minicash.ui.screens.credits
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.pluralStringResource
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
-import com.uramos.minicash.ui.utils.appDateFormat
+import com.uramos.minicash.i18n.appLocale
+import com.uramos.minicash.i18n.appDateFormat
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -34,7 +35,7 @@ import com.uramos.minicash.ui.components.MinicashTonalIconButton
 import com.uramos.minicash.ui.components.MinicashIconButton
 import com.uramos.minicash.ui.components.listEntrance
 import com.uramos.minicash.ui.components.rememberEntranceTracker
-import com.uramos.minicash.ui.utils.toCents
+import com.uramos.minicash.i18n.toCents
 import com.uramos.minicash.ui.utils.asIconTint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -93,7 +94,7 @@ import com.uramos.minicash.ui.theme.MinicashShapes
 import com.uramos.minicash.ui.theme.MinicashThemeExtensions
 import com.uramos.minicash.ui.utils.MinicashColorUtils
 import com.uramos.minicash.ui.utils.formatTransactionDate
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -106,7 +107,7 @@ fun CreditsScreen(
     listState: androidx.compose.foundation.lazy.grid.LazyGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState(),
     showAddDialogExternal: Boolean = false,
     onAddDialogExternalHandled: () -> Unit = {},
-    onOpenAddTransactionForCredit: (amountCents: Long, conceptStr: String, notesStr: String) -> Unit = { _, _, _ -> },
+    onOpenAddTransactionForCredit: (creditId: Long, amountCents: Long, conceptStr: String, notesStr: String) -> Unit = { _, _, _, _ -> },
     onBack: (() -> Unit)? = null,
     onOpenReports: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -114,9 +115,9 @@ fun CreditsScreen(
     isActive: Boolean = true
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
-    val accounts by viewModel.accounts.collectAsState()
-    val institutions by viewModel.institutions.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val institutions by viewModel.institutions.collectAsStateWithLifecycle()
     val haptics = rememberMinicashHaptics()
     val entranceTracker = rememberEntranceTracker()
 
@@ -372,12 +373,13 @@ fun CreditsScreen(
             onConfirm = { createExpenseTransaction ->
                 val targetCredit = creditToPay!!
                 haptics.confirm()
-                viewModel.incrementInstallment(targetCredit)
-
-                if (createExpenseTransaction) {
+                // Con movimiento, la cuota se cuenta al guardarlo; si se cierra la hoja, sigue pendiente
+                if (!createExpenseTransaction) {
+                    viewModel.incrementInstallment(targetCredit)
+                } else {
                     val conceptStr = targetCredit.article.trim()
                     val notesStr = ""
-                    onOpenAddTransactionForCredit(targetCredit.monthlyAmount, conceptStr, notesStr)
+                    onOpenAddTransactionForCredit(targetCredit.id, targetCredit.monthlyAmount, conceptStr, notesStr)
                 }
 
                 creditToPay = null

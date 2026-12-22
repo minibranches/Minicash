@@ -1,6 +1,6 @@
 package com.uramos.minicash.widget
 
-import com.uramos.minicash.ui.utils.localized
+import com.uramos.minicash.i18n.localized
 import com.uramos.minicash.data.preferences.FontPreference
 import androidx.glance.LocalSize
 import androidx.glance.layout.fillMaxHeight
@@ -39,7 +39,7 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import com.uramos.minicash.MainActivity
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

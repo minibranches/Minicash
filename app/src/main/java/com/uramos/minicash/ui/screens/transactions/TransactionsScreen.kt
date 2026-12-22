@@ -1,6 +1,6 @@
 package com.uramos.minicash.ui.screens.transactions
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
@@ -49,7 +49,7 @@ import androidx.compose.ui.graphics.Color
 import com.uramos.minicash.ui.theme.minicashEffectsSpec
 import androidx.activity.compose.BackHandler
 import com.uramos.minicash.ui.transactions.EditTransactionSheet
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
@@ -86,7 +86,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -120,15 +120,15 @@ fun TransactionsScreen(
     isActive: Boolean = true
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
-    val accounts by viewModel.accounts.collectAsState()
-    val categories by viewModel.categories.collectAsState()
-    val years by viewModel.availableYears.collectAsState()
-    val selectedIds by viewModel.selectedIds.collectAsState()
-    val selectedTotalAmount by viewModel.selectedTotalAmount.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val years by viewModel.availableYears.collectAsStateWithLifecycle()
+    val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
+    val selectedTotalAmount by viewModel.selectedTotalAmount.collectAsStateWithLifecycle()
 
     val haptics = rememberMinicashHaptics()
-    val recentSearches by viewModel.recentSearches.collectAsState()
+    val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(viewModel) {
         viewModel.deletedEvents.collect { deleted ->
@@ -159,7 +159,7 @@ fun TransactionsScreen(
             categories = categories,
             onDismiss = { transactionToEdit = null },
             onSave = { original, updated ->
-                viewModel.updateTransaction(original, updated)
+                viewModel.updateTransaction(updated)
                 transactionToEdit = null
             },
             onCreateCategory = viewModel::createCategory,
@@ -608,7 +608,7 @@ private const val SEARCH_FIELD_VISIBLE_FRACTION = 0.4f
 /** Nombre completo del mes en el idioma en uso, con mayúscula inicial. */
 private fun fullMonth(index: Int): String =
     java.time.Month.of(index.coerceIn(0, 11) + 1)
-        .getDisplayName(java.time.format.TextStyle.FULL, com.uramos.minicash.ui.utils.appLocale())
+        .getDisplayName(java.time.format.TextStyle.FULL, com.uramos.minicash.i18n.appLocale())
         .replaceFirstChar { it.uppercase() }
 
 /** Periodo que se está viendo, para la fila fija del encabezado («Noviembre 2026»). */

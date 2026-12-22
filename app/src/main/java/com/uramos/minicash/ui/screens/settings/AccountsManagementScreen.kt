@@ -1,5 +1,10 @@
 package com.uramos.minicash.ui.screens.settings
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import com.uramos.minicash.ui.utils.FLOATING_NAV_CLEARANCE
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.ui.theme.screenBackground
@@ -65,12 +70,16 @@ fun AccountsManagementScreen(
     onNavigateBack: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberMinicashHaptics()
 
     var showAddAccountDialog by remember { mutableStateOf(false) }
     var accountToEdit by remember { mutableStateOf<AccountEntity?>(null) }
     var accountToDelete by remember { mutableStateOf<AccountEntity?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(viewModel) {
+        viewModel.messageEvent.collect { snackbarHostState.showSnackbar(it) }
+    }
 
     // Orden local mientras se arrastra; se guarda en la base al soltar
     var orderedAccounts by remember(state.accounts) { mutableStateOf(state.accounts) }
@@ -90,6 +99,7 @@ fun AccountsManagementScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.screenBackground,
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.padding(bottom = FLOATING_NAV_CLEARANCE)) },
         topBar = {
             MinicashSubScreenTopBar(
                 title = stringResource(R.string.set_accounts),

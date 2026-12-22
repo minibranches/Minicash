@@ -1,4 +1,4 @@
-package com.uramos.minicash.ui.utils
+package com.uramos.minicash.i18n
 
 import android.app.Application
 import android.content.Context

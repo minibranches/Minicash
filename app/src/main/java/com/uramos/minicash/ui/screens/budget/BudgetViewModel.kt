@@ -1,10 +1,11 @@
 package com.uramos.minicash.ui.screens.budget
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.data.Ledger
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
-import com.uramos.minicash.ui.utils.appDateFormat
-import com.uramos.minicash.ui.utils.toCents
+import com.uramos.minicash.i18n.appLocale
+import com.uramos.minicash.i18n.appDateFormat
+import com.uramos.minicash.i18n.toCents
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -59,6 +60,7 @@ data class BudgetUiState(
 )
 
 class BudgetViewModel(
+    private val ledger: Ledger,
     private val budgetDao: BudgetDao,
     private val accountDao: AccountDao,
     private val transactionDao: TransactionDao,
@@ -185,37 +187,38 @@ class BudgetViewModel(
         createTransaction: Boolean
     ) {
         viewModelScope.launch {
-            if (createTransaction) {
-                when (item.type) {
-                    BudgetItemType.EXPENSE -> {
-                        transactionDao.insertTransaction(
-                            TransactionEntity(
-                                sourceAccountId = accountId,
-                                categoryId = categoryId,
-                                amount = item.amount,
-                                type = TransactionType.EXPENSE,
-                                date = executedAt(item.dueDate),
-                                note = AppStrings.get(R.string.budget_tx_note, item.concept)
+            // El movimiento y la marca de pagado se confirman juntos
+            ledger.atomically {
+                if (createTransaction) {
+                    when (item.type) {
+                        BudgetItemType.EXPENSE -> {
+                            add(
+                                TransactionEntity(
+                                    sourceAccountId = accountId,
+                                    categoryId = categoryId,
+                                    amount = item.amount,
+                                    type = TransactionType.EXPENSE,
+                                    date = executedAt(item.dueDate),
+                                    note = AppStrings.get(R.string.budget_tx_note, item.concept)
+                                )
                             )
-                        )
-                        accountDao.updateBalance(accountId, -item.amount)
-                    }
-                    BudgetItemType.REIMBURSEMENT, BudgetItemType.INCOME -> {
-                        transactionDao.insertTransaction(
-                            TransactionEntity(
-                                sourceAccountId = accountId,
-                                categoryId = categoryId,
-                                amount = item.amount,
-                                type = TransactionType.INCOME,
-                                date = executedAt(item.dueDate),
-                                note = AppStrings.get(R.string.budget_tx_note_typed, item.type.displayName, item.concept)
+                        }
+                        BudgetItemType.REIMBURSEMENT, BudgetItemType.INCOME -> {
+                            add(
+                                TransactionEntity(
+                                    sourceAccountId = accountId,
+                                    categoryId = categoryId,
+                                    amount = item.amount,
+                                    type = TransactionType.INCOME,
+                                    date = executedAt(item.dueDate),
+                                    note = AppStrings.get(R.string.budget_tx_note_typed, item.type.displayName, item.concept)
+                                )
                             )
-                        )
-                        accountDao.updateBalance(accountId, item.amount)
+                        }
                     }
                 }
+                budgetDao.updateItem(item.copy(isPaid = true))
             }
-            budgetDao.updateItem(item.copy(isPaid = true))
         }
     }
 

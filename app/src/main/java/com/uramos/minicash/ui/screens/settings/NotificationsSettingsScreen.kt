@@ -23,7 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,9 +60,9 @@ fun NotificationsSettingsScreen(
     onBackClick: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
-    val creditReminderTime by viewModel.creditReminderTime.collectAsState()
-    val notificationsNeeded by viewModel.notificationsNeeded.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val creditReminderTime by viewModel.creditReminderTime.collectAsStateWithLifecycle()
+    val notificationsNeeded by viewModel.notificationsNeeded.collectAsStateWithLifecycle()
     val notificationsAllowed = rememberNotificationsAllowed()
     val context = LocalContext.current
     val haptics = rememberMinicashHaptics()

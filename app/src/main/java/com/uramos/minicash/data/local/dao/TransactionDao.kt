@@ -18,6 +18,13 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC LIMIT 10")
     fun getRecentTransactions(): Flow<List<TransactionEntity>>
 
+    /** Movimientos que usan la cuenta como origen o como destino. */
+    @Query("SELECT COUNT(*) FROM transactions WHERE sourceAccountId = :accountId OR destinationAccountId = :accountId")
+    suspend fun countTransactionsOfAccount(accountId: Long): Int
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun getTransaction(id: Long): TransactionEntity?
+
     @Query("SELECT MIN(date) FROM transactions")
     fun getEarliestTransactionDate(): Flow<Long?>
 

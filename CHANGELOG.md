@@ -2,6 +2,26 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.9.0
+
+### Novedades
+- **Copias guardadas en la app.** Ajustes → Copias de seguridad muestra las copias automáticas y las que se hacen antes de restaurar o borrar, para restaurarlas o guardarlas como archivo.
+- **Tus datos ya no van a la copia en la nube de Android.** Siguen pasando a un teléfono nuevo por transferencia directa (Android 9 o posterior).
+
+### Correcciones
+- Restaurar rechaza los archivos que no son una copia completa de Minicash, en lugar de vaciar la app.
+- Con el respaldo automático apagado ya no se crean copias, y sin datos no se guarda una copia vacía.
+- Editar una transferencia hacia una cuenta oculta ya no cambia el destino.
+- Eliminar una cuenta con movimientos muestra un aviso, en lugar de cerrar la app o dejar transferencias sueltas.
+- El movimiento y los saldos se guardan juntos; un doble toque o repetir «Deshacer» no mueve el saldo dos veces.
+- Cambiar la hora del aviso de créditos ahora sí cambia la revisión diaria.
+- Girar el teléfono ya no pierde lo que estabas escribiendo, la pantalla abierta ni el desbloqueo.
+- El teclado no admite más de dos decimales y los montos grandes precargados se escriben completos.
+- Un planeado o una cuota quedan pagados solo al guardar su movimiento.
+
+### Interno
+- `Ledger` como único camino para mover saldos, ViewModels conservados, textos y moneda en `i18n`, y pruebas con Robolectric. No cambia el formato de datos ni el esquema de la base de datos.
+
 ## 1.8.0
 
 ### Novedades

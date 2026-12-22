@@ -20,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.uramos.minicash.ui.utils.appDateFormat
+import com.uramos.minicash.i18n.appDateFormat
 import java.util.Date
 
 /** Píldora con la hora del movimiento, junto a la de la fecha; al tocarla se abre el selector de hora. */

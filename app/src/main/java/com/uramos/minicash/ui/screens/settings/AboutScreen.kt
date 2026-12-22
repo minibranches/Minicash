@@ -2,7 +2,7 @@ package com.uramos.minicash.ui.screens.settings
 
 import com.uramos.minicash.ui.components.MinicashSectionNote
 import kotlinx.coroutines.launch
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.ui.theme.screenBackground

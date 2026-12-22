@@ -1,6 +1,12 @@
 package com.uramos.minicash.ui.transactions
 
-import com.uramos.minicash.ui.utils.AppStrings
+import kotlinx.coroutines.Job
+import com.uramos.minicash.ui.components.processKeypadPress
+import com.uramos.minicash.ui.components.evaluateMathExpression
+import com.uramos.minicash.ui.components.centsToExpression
+import com.uramos.minicash.data.Ledger
+import com.uramos.minicash.data.Settles
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
 import com.uramos.minicash.data.local.dao.findOrCreateByName
 import androidx.lifecycle.ViewModel
@@ -39,10 +45,13 @@ data class AddTransactionUiState(
     val selectedDestinationAccountId: Long? = null,
     val selectedCategoryId: Long? = null,
     val selectedDate: Long = System.currentTimeMillis(),
-    val autocompleteSuggestions: List<AutocompleteSuggestion> = emptyList()
+    val autocompleteSuggestions: List<AutocompleteSuggestion> = emptyList(),
+    /** Planeado o cuota que se está pagando con este formulario. */
+    val settles: Settles? = null
 )
 
 class AddTransactionViewModel(
+    private val ledger: Ledger,
     private val accountDao: AccountDao,
     private val categoryDao: CategoryDao,
     private val transactionDao: TransactionDao
@@ -57,7 +66,12 @@ class AddTransactionViewModel(
     private val _uiState = MutableStateFlow(AddTransactionUiState())
     val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
 
+    /** El historial se lee una vez por hoja abierta, no en cada tecla. */
+    private var history: List<TransactionEntity>? = null
+    private var suggestionsJob: Job? = null
+
     fun onTypeChange(type: TransactionType) {
+        suggestionsJob?.cancel()
         _uiState.update { it.copy(type = type, selectedCategoryId = null, autocompleteSuggestions = emptyList()) }
     }
 
@@ -69,13 +83,14 @@ class AddTransactionViewModel(
     fun onConceptChange(concept: String) {
         _uiState.update { it.copy(concept = concept) }
 
+        // La búsqueda anterior ya no vale: si terminara tarde pisaría las sugerencias de lo que se ve ahora
+        suggestionsJob?.cancel()
         val normalizedQuery = normalizeText(concept)
         val currentType = _uiState.value.type
 
         if (normalizedQuery.length >= 2 && currentType != TransactionType.TRANSFER) {
-            viewModelScope.launch {
-                val allTx = transactionDao.getAllTransactionsList()
-                val sortedTx = allTx.sortedByDescending { it.date }
+            suggestionsJob = viewModelScope.launch {
+                val sortedTx = history ?: transactionDao.getAllTransactionsList().sortedByDescending { it.date }.also { history = it }
 
                 val matchingTxList = sortedTx.filter { tx ->
                     if (tx.type != currentType) return@filter false
@@ -136,6 +151,7 @@ class AddTransactionViewModel(
     }
 
     fun applySuggestion(suggestion: AutocompleteSuggestion) {
+        suggestionsJob?.cancel()
         _uiState.update { state ->
             state.copy(
                 concept = suggestion.concept,
@@ -148,88 +164,14 @@ class AddTransactionViewModel(
 
     fun onKeypadPress(key: String) {
         _uiState.update { state ->
-            val currentExpr = state.amountExpression
-            val newExpr = when (key) {
-                "⌫" -> {
-                    if (currentExpr.endsWith(" ")) {
-                        currentExpr.trimEnd().dropLast(1).trimEnd()
-                    } else if (currentExpr.isNotEmpty()) {
-                        currentExpr.dropLast(1)
-                    } else {
-                        ""
-                    }
-                }
-                "C" -> ""
-                "+", "-", "×", "÷" -> {
-                    val trimmed = currentExpr.trim()
-                    if (trimmed.isEmpty()) {
-                        ""
-                    } else {
-                        val lastChar = trimmed.last().toString()
-                        if (lastChar in listOf("+", "-", "×", "÷")) {
-                            trimmed.dropLast(1).trim() + " $key "
-                        } else {
-                            "$trimmed $key "
-                        }
-                    }
-                }
-                "." -> {
-                    val tokens = currentExpr.split(" ")
-                    val lastToken = tokens.lastOrNull() ?: ""
-                    if (lastToken.contains(".")) {
-                        currentExpr
-                    } else if (lastToken.isEmpty() || lastToken in listOf("+", "-", "×", "÷")) {
-                        if (currentExpr.endsWith(" ")) "${currentExpr}0." else "${currentExpr} 0."
-                    } else {
-                        "$currentExpr."
-                    }
-                }
-                else -> { // Digits "0".."9", "00"
-                    if (currentExpr == "0" && key != "0") {
-                        key
-                    } else if (currentExpr == "0" && key == "0") {
-                        "0"
-                    } else {
-                        currentExpr + key
-                    }
-                }
-            }
-
-            val calcResult = evaluateMathExpression(newExpr)
-            state.copy(amountExpression = newExpr, calculatedAmount = calcResult)
+            val expression = processKeypadPress(state.amountExpression, key)
+            state.copy(amountExpression = expression, calculatedAmount = evaluateMathExpression(expression))
         }
     }
 
-    private fun evaluateMathExpression(expression: String): Double {
-        if (expression.isBlank()) return 0.0
-        val clean = expression.replace('×', '*').replace('÷', '/').replace(',', '.').trim()
-        return runCatching {
-            val tokenRegex = Regex("(\\d+(?:\\.\\d+)?|[+\\-*\\/])")
-            val tokens = tokenRegex.findAll(clean).map { it.value }.toList()
-            if (tokens.isEmpty()) return@runCatching 0.0
-
-            var total = tokens[0].toDoubleOrNull() ?: 0.0
-            var i = 1
-            while (i < tokens.size - 1) {
-                val op = tokens[i]
-                val nextVal = tokens[i + 1].toDoubleOrNull()
-                if (nextVal != null) {
-                    when (op) {
-                        "+" -> total += nextVal
-                        "-" -> total -= nextVal
-                        "*" -> total *= nextVal
-                        "/" -> if (nextVal != 0.0) total /= nextVal
-                    }
-                    i += 2
-                } else {
-                    i += 1
-                }
-            }
-            if (total.isNaN() || total.isInfinite()) 0.0 else total
-        }.getOrDefault(0.0)
-    }
-
     fun resetState() {
+        suggestionsJob?.cancel()
+        history = null
         _uiState.value = AddTransactionUiState()
     }
 
@@ -280,23 +222,30 @@ class AddTransactionViewModel(
         _uiState.update { state ->
             state.copy(
                 type = txType,
+                settles = Settles.BudgetItem(item.id),
                 concept = item.concept.trim(),
                 note = "",
-                amountExpression = if (amountDouble > 0) amountDouble.toString() else "",
+                amountExpression = if (amountCents > 0) centsToExpression(amountCents) else "",
                 calculatedAmount = amountDouble,
                 selectedDate = System.currentTimeMillis()
             )
         }
     }
 
-    fun prefillForCredit(amountCents: Long, conceptStr: String, notesStr: String) {
+    /** El formulario deja de pagar lo que traía, p. ej. si un atajo lo reutiliza para otro movimiento. */
+    fun forgetSettlement() {
+        _uiState.update { it.copy(settles = null) }
+    }
+
+    fun prefillForCredit(creditId: Long, amountCents: Long, conceptStr: String, notesStr: String) {
         val amountDouble = amountCents / 100.0
         _uiState.update { state ->
             state.copy(
                 type = TransactionType.EXPENSE,
+                settles = Settles.Installment(creditId),
                 concept = conceptStr.trim(),
                 note = "",
-                amountExpression = if (amountDouble > 0) amountDouble.toString() else "",
+                amountExpression = if (amountCents > 0) centsToExpression(amountCents) else "",
                 calculatedAmount = amountDouble,
                 selectedDate = System.currentTimeMillis()
             )
@@ -316,6 +265,8 @@ class AddTransactionViewModel(
         _uiState.update { it.copy(selectedDate = dateMillis) }
     }
 
+    private var saving = false
+
     fun saveTransaction(onSuccess: () -> Unit) {
         val state = _uiState.value
         val amountDouble = if (state.calculatedAmount > 0.0) {
@@ -328,79 +279,58 @@ class AddTransactionViewModel(
         val amountCents = (amountDouble * 100.0).roundToLong()
         if (amountCents <= 0L) return
 
+        // Un segundo toque antes de terminar de guardar no registra el movimiento dos veces
+        if (saving) return
+        saving = true
         viewModelScope.launch {
-            if (state.type == TransactionType.TRANSFER) {
-                val (source, destination) = resolveTransferAccounts(state.selectedAccountId, state.selectedDestinationAccountId, accounts.value)
-                    ?: return@launch
-                val sourceId = source.id
-                val destId = destination.id
+            try {
+                if (state.type == TransactionType.TRANSFER) {
+                    val (source, destination) = resolveTransferAccounts(state.selectedAccountId, state.selectedDestinationAccountId, accounts.value)
+                        ?: return@launch
+                    val sourceId = source.id
+                    val destId = destination.id
 
-                val conceptStr = state.concept.ifBlank { AppStrings.get(R.string.tx_type_transfer) }
-                val finalNote = if (state.note.isNotBlank()) "$conceptStr • ${state.note}" else conceptStr
+                    val conceptStr = state.concept.ifBlank { AppStrings.get(R.string.tx_type_transfer) }
+                    val finalNote = if (state.note.isNotBlank()) "$conceptStr • ${state.note}" else conceptStr
 
-                transactionDao.insertTransaction(
-                    TransactionEntity(
-                        sourceAccountId = sourceId,
-                        destinationAccountId = destId,
-                        categoryId = null,
-                        amount = amountCents,
-                        type = TransactionType.TRANSFER,
-                        date = state.selectedDate,
-                        note = finalNote
+                    ledger.add(
+                        TransactionEntity(
+                            sourceAccountId = sourceId,
+                            destinationAccountId = destId,
+                            categoryId = null,
+                            amount = amountCents,
+                            type = TransactionType.TRANSFER,
+                            date = state.selectedDate,
+                            note = finalNote
+                        ),
+                        state.settles
                     )
-                )
-                accountDao.updateBalance(sourceId, -amountCents)
-                accountDao.updateBalance(destId, amountCents)
-                resetForm()
-                onSuccess()
-            } else {
-                val sourceId = state.selectedAccountId ?: defaultAccountFor(state.type, accounts.value)?.id ?: return@launch
-                val categoryId = state.selectedCategoryId ?: return@launch
-                if (state.concept.isBlank()) return@launch
+                    resetForm()
+                    onSuccess()
+                } else {
+                    val sourceId = state.selectedAccountId ?: defaultAccountFor(state.type, accounts.value)?.id ?: return@launch
+                    val categoryId = state.selectedCategoryId ?: return@launch
+                    if (state.concept.isBlank()) return@launch
 
-                val finalNote = if (state.note.isNotBlank()) "${state.concept.trim()} • ${state.note.trim()}" else state.concept.trim()
+                    val finalNote = if (state.note.isNotBlank()) "${state.concept.trim()} • ${state.note.trim()}" else state.concept.trim()
 
-                transactionDao.insertTransaction(
-                    TransactionEntity(
-                        sourceAccountId = sourceId,
-                        categoryId = categoryId,
-                        amount = amountCents,
-                        type = state.type,
-                        date = state.selectedDate,
-                        note = finalNote
+                    ledger.add(
+                        TransactionEntity(
+                            sourceAccountId = sourceId,
+                            categoryId = categoryId,
+                            amount = amountCents,
+                            type = state.type,
+                            date = state.selectedDate,
+                            note = finalNote
+                        ),
+                        state.settles
                     )
-                )
-
-                val delta = if (state.type == TransactionType.INCOME) amountCents else -amountCents
-                accountDao.updateBalance(sourceId, delta)
-                resetForm()
-                onSuccess()
-            }
-        }
-    }
-
-    fun updateTransaction(original: TransactionEntity, updated: TransactionEntity, onSuccess: () -> Unit = {}) {
-        viewModelScope.launch {
-            when (original.type) {
-                TransactionType.INCOME -> accountDao.updateBalance(original.sourceAccountId, -original.amount)
-                TransactionType.EXPENSE -> accountDao.updateBalance(original.sourceAccountId, original.amount)
-                TransactionType.TRANSFER -> {
-                    accountDao.updateBalance(original.sourceAccountId, original.amount)
-                    original.destinationAccountId?.let { destId -> accountDao.updateBalance(destId, -original.amount) }
+                    resetForm()
+                    onSuccess()
                 }
+            } finally {
+                saving = false
             }
-
-            when (updated.type) {
-                TransactionType.INCOME -> accountDao.updateBalance(updated.sourceAccountId, updated.amount)
-                TransactionType.EXPENSE -> accountDao.updateBalance(updated.sourceAccountId, -updated.amount)
-                TransactionType.TRANSFER -> {
-                    accountDao.updateBalance(updated.sourceAccountId, -updated.amount)
-                    updated.destinationAccountId?.let { destId -> accountDao.updateBalance(destId, updated.amount) }
-                }
-            }
-
-            transactionDao.updateTransaction(updated)
-            onSuccess()
         }
     }
 }

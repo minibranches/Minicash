@@ -3,12 +3,12 @@ package com.uramos.minicash.ui.screens.settings
 import com.uramos.minicash.ui.components.MinicashRowText
 import com.uramos.minicash.ui.components.MinicashRowGroup
 import com.uramos.minicash.ui.components.MinicashListRow
-import com.uramos.minicash.ui.utils.setAppLanguage
-import com.uramos.minicash.ui.utils.AppLanguage
+import com.uramos.minicash.i18n.setAppLanguage
+import com.uramos.minicash.i18n.AppLanguage
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Language
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import android.widget.Toast
@@ -46,7 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,11 +99,11 @@ fun SettingsScreen(
     onBackClick: () -> Unit = {}
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
-    val hideInRecents by viewModel.hideInRecents.collectAsState()
-    val appLockEnabled by viewModel.appLockEnabled.collectAsState()
-    val appLockTimeout by viewModel.appLockTimeoutMinutes.collectAsState()
-    val notificationsNeeded by viewModel.notificationsNeeded.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val hideInRecents by viewModel.hideInRecents.collectAsStateWithLifecycle()
+    val appLockEnabled by viewModel.appLockEnabled.collectAsStateWithLifecycle()
+    val appLockTimeout by viewModel.appLockTimeoutMinutes.collectAsStateWithLifecycle()
+    val notificationsNeeded by viewModel.notificationsNeeded.collectAsStateWithLifecycle()
     val notificationsAllowed = rememberNotificationsAllowed()
     val context = LocalContext.current
     val haptics = rememberMinicashHaptics()

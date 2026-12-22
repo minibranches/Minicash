@@ -39,7 +39,7 @@ import com.uramos.minicash.ui.theme.minicashEffectsSpec
 
 /** Mes abreviado en el idioma en uso ("Ene", "Feb"…; "Jan", "Feb"…). */
 private fun shortMonth(index: Int): String =
-    java.time.Month.of(index + 1).getDisplayName(java.time.format.TextStyle.SHORT, com.uramos.minicash.ui.utils.appLocale())
+    java.time.Month.of(index + 1).getDisplayName(java.time.format.TextStyle.SHORT, com.uramos.minicash.i18n.appLocale())
         .replace(".", "").replaceFirstChar { it.uppercase() }
 private const val JUMP_MONTHS = 1
 

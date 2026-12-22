@@ -1,6 +1,6 @@
 package com.uramos.minicash.ui.components
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.LocalIndication

@@ -1,6 +1,6 @@
 package com.uramos.minicash.data.worker
 
-import com.uramos.minicash.ui.utils.localized
+import com.uramos.minicash.i18n.localized
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -21,9 +21,12 @@ import com.uramos.minicash.R
 import com.uramos.minicash.data.local.MinicashDatabase
 import com.uramos.minicash.data.local.entities.CreditEntity
 import com.uramos.minicash.data.util.PaymentSchedule
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.util.Calendar
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
@@ -107,8 +110,17 @@ class CreditPaymentWorker(
 }
 
 object CreditPaymentScheduler {
-    /** Programa la revisión diaria a la hora indicada; reemplaza la programación anterior. */
-    fun schedule(context: Context, hourOfDay: Int = 9, minute: Int = 0) {
+    /**
+     * Programa la revisión diaria a la hora indicada. Si ya estaba a esa hora no la toca; si la hora cambió (o la tarea
+     * es anterior a la etiqueta de hora) la reemplaza, porque actualizarla conservaría la hora vieja.
+     */
+    suspend fun schedule(context: Context, hourOfDay: Int = 9, minute: Int = 0) = withContext(Dispatchers.IO) {
+        val workManager = WorkManager.getInstance(context.applicationContext)
+        val timeTag = "at_%02d:%02d".format(Locale.ROOT, hourOfDay, minute)
+        val scheduled = workManager.getWorkInfosForUniqueWork(CreditPaymentWorker.WORK_NAME).get()
+            .any { !it.state.isFinished && timeTag in it.tags }
+        if (scheduled) return@withContext
+
         val now = Calendar.getInstance()
         val target = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, hourOfDay)
@@ -119,11 +131,13 @@ object CreditPaymentScheduler {
         }
         val request = PeriodicWorkRequestBuilder<CreditPaymentWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(target.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
+            .addTag(timeTag)
             .build()
-        WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
+        workManager.enqueueUniquePeriodicWork(
             CreditPaymentWorker.WORK_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
             request
-        )
+        ).result.get()
+        Unit
     }
 }

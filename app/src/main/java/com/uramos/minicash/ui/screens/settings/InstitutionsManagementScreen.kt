@@ -1,5 +1,6 @@
 package com.uramos.minicash.ui.screens.settings
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
@@ -73,7 +74,7 @@ fun InstitutionsManagementScreen(
     onNavigateBack: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberMinicashHaptics()
 
     var showAddSheet by remember { mutableStateOf(false) }

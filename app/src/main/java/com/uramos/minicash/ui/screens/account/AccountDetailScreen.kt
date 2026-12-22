@@ -2,7 +2,7 @@ package com.uramos.minicash.ui.screens.account
 
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
+import com.uramos.minicash.i18n.appLocale
 import com.uramos.minicash.ui.theme.minicashAnimateItem
 import com.uramos.minicash.ui.theme.screenBackground
 import com.uramos.minicash.ui.theme.MinicashShapes
@@ -41,7 +41,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,7 +71,7 @@ import com.uramos.minicash.ui.transactions.EditTransactionSheet
 import com.uramos.minicash.ui.utils.MinicashColorUtils
 import com.uramos.minicash.ui.utils.getIconVectorByName
 import com.uramos.minicash.ui.utils.groupTransactionsByDate
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import java.time.YearMonth
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
@@ -91,14 +91,15 @@ fun AccountDetailScreen(
     onBack: () -> Unit
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val homeState by viewModel.uiState.collectAsState()
-    val categories by viewModel.categories.collectAsState()
+    val homeState by viewModel.uiState.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val allAccounts by viewModel.allAccounts.collectAsStateWithLifecycle()
     val transactions by remember(accountId) { viewModel.accountTransactions(accountId) }
-        .collectAsState(initial = emptyList())
+        .collectAsStateWithLifecycle(initialValue = emptyList())
     val account = homeState.accounts.firstOrNull { it.id == accountId }
 
     val categoryMap = remember(categories) { categories.associateBy({ it.id }, { it.name }) }
-    val accountMap = remember(homeState.accounts) { homeState.accounts.associateBy({ it.id }, { it.name }) }
+    val accountMap = remember(allAccounts) { allAccounts.associateBy({ it.id }, { it.name }) }
     val grouped = remember(transactions) { groupTransactionsByDate(transactions) }
     val monthlyNet = remember(transactions, accountId) {
         accountMonthlyNet(transactions, accountId, CHART_MONTHS, YearMonth.now())
@@ -108,11 +109,11 @@ fun AccountDetailScreen(
     transactionToEdit?.let { editing ->
         EditTransactionSheet(
             transaction = editing,
-            accounts = homeState.accounts,
+            accounts = allAccounts,
             categories = categories,
             onDismiss = { transactionToEdit = null },
             onSave = { original, updated ->
-                viewModel.updateTransaction(original, updated)
+                viewModel.updateTransaction(updated)
                 transactionToEdit = null
             },
             onCreateCategory = viewModel::createCategory

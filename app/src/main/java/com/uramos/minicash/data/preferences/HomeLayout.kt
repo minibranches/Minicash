@@ -7,7 +7,7 @@ enum class HomeWidget(val id: String, @androidx.annotation.StringRes val titleRe
     DISTRIBUTION("distribution", com.uramos.minicash.R.string.home_widget_distribution),
     RECENTS("recents", com.uramos.minicash.R.string.home_widget_recents);
 
-    val title: String get() = com.uramos.minicash.ui.utils.AppStrings.get(titleRes)
+    val title: String get() = com.uramos.minicash.i18n.AppStrings.get(titleRes)
 }
 
 /** Cómo se dibuja «Distribución del mes». */
@@ -17,7 +17,7 @@ enum class DistributionStyle(@androidx.annotation.StringRes val labelRes: Int) {
     STACKED(com.uramos.minicash.R.string.dist_style_stacked),
     TOP5(com.uramos.minicash.R.string.dist_style_top5);
 
-    val displayName: String get() = com.uramos.minicash.ui.utils.AppStrings.get(labelRes)
+    val displayName: String get() = com.uramos.minicash.i18n.AppStrings.get(labelRes)
 }
 
 /** Cómo se dibuja el Patrimonio. */
@@ -25,7 +25,7 @@ enum class PatrimonyStyle(@androidx.annotation.StringRes val labelRes: Int) {
     STRIP(com.uramos.minicash.R.string.patrimony_style_strip),
     CARD(com.uramos.minicash.R.string.patrimony_style_card);
 
-    val displayName: String get() = com.uramos.minicash.ui.utils.AppStrings.get(labelRes)
+    val displayName: String get() = com.uramos.minicash.i18n.AppStrings.get(labelRes)
 }
 
 /** Configuración de Inicio: qué secciones se ven, en qué orden y con qué estilo. */

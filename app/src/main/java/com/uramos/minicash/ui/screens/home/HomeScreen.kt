@@ -1,11 +1,11 @@
 package com.uramos.minicash.ui.screens.home
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.appLocale
-import com.uramos.minicash.ui.utils.appDateFormat
+import com.uramos.minicash.i18n.appLocale
+import com.uramos.minicash.i18n.appDateFormat
 import com.uramos.minicash.data.preferences.PatrimonyStyle
 import com.uramos.minicash.data.preferences.HomeWidget
 import androidx.compose.runtime.rememberUpdatedState
@@ -52,7 +52,7 @@ import com.uramos.minicash.ui.theme.minicashEffectsSpec
 import androidx.activity.compose.BackHandler
 import com.uramos.minicash.ui.utils.asIconTint
 import com.uramos.minicash.ui.transactions.EditTransactionSheet
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -93,7 +93,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -125,7 +125,7 @@ import com.uramos.minicash.ui.theme.MinicashShapes
 import com.uramos.minicash.ui.theme.MinicashThemeExtensions
 import com.uramos.minicash.ui.utils.MinicashColorUtils
 import com.uramos.minicash.ui.utils.getIconVectorByName
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -140,10 +140,11 @@ fun HomeScreen(
     onSeeMoreTransactionsClick: () -> Unit = {}
 ) {
     val spacing = MinicashThemeExtensions.spacing
-    val state by viewModel.uiState.collectAsState()
-    val categories by viewModel.categories.collectAsState()
-    val selectedIds by viewModel.selectedIds.collectAsState()
-    val selectedTotalAmount by viewModel.selectedTotalAmount.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val allAccounts by viewModel.allAccounts.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
+    val selectedTotalAmount by viewModel.selectedTotalAmount.collectAsStateWithLifecycle()
 
     val categoryMap = remember(categories) { categories.associateBy({ it.id }, { it.name }) }
     var transactionToEdit by remember { mutableStateOf<TransactionEntity?>(null) }
@@ -186,11 +187,11 @@ fun HomeScreen(
     if (transactionToEdit != null) {
         EditTransactionSheet(
             transaction = transactionToEdit!!,
-            accounts = state.accounts,
+            accounts = allAccounts,
             categories = categories,
             onDismiss = { transactionToEdit = null },
             onSave = { original, updated ->
-                viewModel.updateTransaction(original, updated)
+                viewModel.updateTransaction(updated)
                 transactionToEdit = null
             },
             onCreateCategory = viewModel::createCategory,
@@ -250,9 +251,9 @@ fun HomeScreen(
                 val groupedRecent = remember(state.recentTransactions) {
                     com.uramos.minicash.ui.utils.groupTransactionsByDate(state.recentTransactions)
                 }
-                val accountMap = remember(state.accounts) { state.accounts.associateBy({ it.id }, { it.name }) }
-                val layout by viewModel.homeLayout.collectAsState()
-                val previousExpense by viewModel.previousMonthExpense.collectAsState()
+                val accountMap = remember(allAccounts) { allAccounts.associateBy({ it.id }, { it.name }) }
+                val layout by viewModel.homeLayout.collectAsStateWithLifecycle()
+                val previousExpense by viewModel.previousMonthExpense.collectAsStateWithLifecycle()
 
                 LazyColumn(
                     state = listState,
@@ -320,8 +321,8 @@ fun HomeScreen(
                                 Column(modifier = Modifier.listEntrance(entranceTracker, "home_stats", widgetIndex)) {
                                     MinicashSectionTitle(stringResource(R.string.home_widget_distribution))
                                     Spacer(modifier = Modifier.height(spacing.small))
-                                    val chartMonthOverride by viewModel.chartMonth.collectAsState()
-                                    val chartYears by viewModel.chartYears.collectAsState()
+                                    val chartMonthOverride by viewModel.chartMonth.collectAsStateWithLifecycle()
+                                    val chartYears by viewModel.chartYears.collectAsStateWithLifecycle()
                                     val chartMonth = chartMonthOverride ?: YearMonth.now()
                                     MinicashPeriodSelector(
                                         year = chartMonth.year,

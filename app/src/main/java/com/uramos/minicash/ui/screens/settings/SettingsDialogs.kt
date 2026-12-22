@@ -11,7 +11,7 @@ import com.uramos.minicash.ui.components.MinicashButton
 import com.uramos.minicash.ui.components.DiscardChangesDialog
 import com.uramos.minicash.ui.components.rememberDiscardGuard
 import com.uramos.minicash.ui.utils.asIconTint
-import com.uramos.minicash.ui.utils.toCents
+import com.uramos.minicash.i18n.toCents
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

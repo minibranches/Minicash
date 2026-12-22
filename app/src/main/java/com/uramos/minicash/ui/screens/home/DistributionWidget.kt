@@ -1,6 +1,6 @@
 package com.uramos.minicash.ui.screens.home
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,7 +39,7 @@ import com.uramos.minicash.ui.theme.MinicashShapes
 import com.uramos.minicash.ui.theme.minicashSpatialSpec
 import com.uramos.minicash.ui.theme.trackSurface
 import com.uramos.minicash.ui.utils.MinicashColorUtils
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 
 /**
  * «Distribución del mes» en el estilo que se eligió en Ajustes → Inicio: dona (las dos caras Gastos e Ingresos),

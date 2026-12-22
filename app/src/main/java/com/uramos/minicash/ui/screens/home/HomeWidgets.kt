@@ -58,7 +58,7 @@ import com.uramos.minicash.ui.theme.LocalAnimationRestriction
 import com.uramos.minicash.ui.utils.MinicashColorUtils
 import com.uramos.minicash.ui.utils.asIconTint
 import com.uramos.minicash.ui.utils.getIconVectorByName
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 
 /**
  * Tarjeta principal de Inicio: el patrimonio (suma de los saldos de todas las cuentas) como protagonista,

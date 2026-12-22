@@ -31,7 +31,7 @@ La interfaz está en español e inglés. Se elige al empezar (primer paso del as
 
 ## Privacidad
 
-Los datos se guardan únicamente en una base de datos local (Room) del dispositivo. La app no pide cuenta, no envía tus finanzas a ningún lado y las copias de seguridad las guardas tú donde prefieras. Usa Internet solo cuando tocas **Buscar actualizaciones** (Ajustes → Acerca de): consulta el último release de GitHub y, si hay uno nuevo y lo aceptas, descarga el APK, verifica su SHA-256 y abre el instalador del sistema; Android solo lo instala si trae la misma firma. No hay conexiones en segundo plano. El bloqueo opcional lo resuelve el sistema: la app solo recibe si la verificación tuvo éxito.
+Los datos se guardan únicamente en una base de datos local (Room) del dispositivo. La app no pide cuenta, no envía tus finanzas a ningún lado y las copias de seguridad las guardas tú donde prefieras. Usa Internet solo cuando tocas **Buscar actualizaciones** (Ajustes → Acerca de): consulta el último release de GitHub y, si hay uno nuevo y lo aceptas, descarga el APK, verifica su SHA-256 y abre el instalador del sistema; Android solo lo instala si trae la misma firma. Android tampoco los sube a su copia en la nube; al configurar un teléfono nuevo sí pasan por transferencia directa (en Android 9 o posterior). No hay conexiones en segundo plano. El bloqueo opcional lo resuelve el sistema: la app solo recibe si la verificación tuvo éxito.
 
 ## Instalación
 
@@ -103,7 +103,7 @@ Las pruebas unitarias cubren el cálculo de fechas de pago y la herencia entre i
 
 ## Estado
 
-Proyecto personal en uso diario. Está en versión 1.8.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
+Proyecto personal en uso diario. Está en versión 1.9.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
 
 ## Licencia
 

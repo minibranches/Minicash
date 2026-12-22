@@ -1,8 +1,8 @@
 package com.uramos.minicash.ui.screens.settings
 
-import com.uramos.minicash.ui.utils.AppStrings
+import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.toCents
+import com.uramos.minicash.i18n.toCents
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -418,7 +418,13 @@ class SettingsViewModel(
 
     fun deleteAccount(account: AccountEntity) {
         viewModelScope.launch {
-            accountDao.deleteAccount(account)
+            // La base solo protege la cuenta de origen (y con un error); la de destino se comprueba aquí
+            val deleted = database.withTransaction {
+                val inUse = database.transactionDao().countTransactionsOfAccount(account.id) > 0
+                if (!inUse) accountDao.deleteAccount(account)
+                !inUse
+            }
+            if (!deleted) _messageEvent.emit(AppStrings.get(R.string.acc_delete_in_use, account.name))
         }
     }
 
@@ -502,6 +508,14 @@ class SettingsViewModel(
                 .onFailure {
                     _messageEvent.emit(AppStrings.get(R.string.set_msg_backup_export_error, it.localizedMessage ?: AppStrings.get(R.string.set_msg_unknown_error)))
                 }
+        }
+    }
+
+    fun exportInternalBackup(context: Context, source: java.io.File, uri: Uri) {
+        viewModelScope.launch {
+            backupManager.exportInternalBackup(context, source, uri)
+                .onSuccess { _messageEvent.emit(AppStrings.get(R.string.set_msg_backup_exported)) }
+                .onFailure { _messageEvent.emit(AppStrings.get(R.string.set_msg_backup_export_error, it.localizedMessage ?: AppStrings.get(R.string.set_msg_unknown_error))) }
         }
     }
 

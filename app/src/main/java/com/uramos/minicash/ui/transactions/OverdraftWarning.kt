@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.uramos.minicash.R
-import com.uramos.minicash.ui.utils.toCurrencyFormat
+import com.uramos.minicash.i18n.toCurrencyFormat
 
 /** Aviso sobre «Guardar» cuando el movimiento deja la cuenta en negativo; no bloquea el guardado. */
 @Composable
