@@ -10,7 +10,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -37,7 +38,7 @@ import com.uramos.minicash.ui.theme.minicashSpatialSpec
  * leve desplazamiento vertical. Evita la escala (M3 la evita en Android por sugerir elevación) y no cambia el
  * tamaño del contenido al entrar: dentro de una ventana de diálogo eso la redimensiona cuadro a cuadro y parpadea.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MinicashAlertDialog(
     onDismissRequest: () -> Unit,
@@ -80,10 +81,11 @@ fun MinicashAlertDialog(
                             }
                         }
                     }
-                    Row(
+                    // Si los botones no caben en una línea bajan a la siguiente en lugar de cortarse
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically
+                        itemVerticalAlignment = Alignment.CenterVertically
                     ) {
                         dismissButton?.invoke()
                         confirmButton()

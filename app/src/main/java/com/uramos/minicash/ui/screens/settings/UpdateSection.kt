@@ -1,13 +1,12 @@
 package com.uramos.minicash.ui.screens.settings
 
+import com.uramos.minicash.data.update.parseReleaseNotes
+import com.uramos.minicash.i18n.AppLanguage
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.CircularProgressIndicator
@@ -104,6 +103,8 @@ fun UpdateRow(currentVersion: String, onMessage: (String) -> Unit) {
     }
     if (release != null) {
         val downloading = state is UpdateState.Downloading
+        val english = AppLanguage.current() == AppLanguage.ENGLISH
+        val sections = remember(release, english) { parseReleaseNotes(release.notes, english) }
         MinicashAlertDialog(
             onDismissRequest = { if (!downloading) state = UpdateState.Idle },
             title = { Text(stringResource(R.string.upd_available_title, release.version), fontWeight = FontWeight.Bold) },
@@ -114,24 +115,23 @@ fun UpdateRow(currentVersion: String, onMessage: (String) -> Unit) {
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (release.notes.isNotBlank()) {
-                        Text(
-                            text = release.notes.replace("**", "").replace("`", ""),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 240.dp)
-                                .verticalScroll(rememberScrollState())
-                        )
-                    }
                     if (downloading) {
+                        // Mientras baja, las notas dejan su lugar al avance
                         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                        Text(stringResource(R.string.upd_downloading), style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            text = stringResource(R.string.upd_downloading) + " ${(progress * 100).toInt()} %",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    } else if (sections.isNotEmpty()) {
+                        ReleaseNotesView(sections)
                     }
                 }
             },
+            // Los dos botones apilados y a todo el ancho: con textos largos o letra grande nada se corta
             confirmButton = {
+              Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MinicashFilledButton(
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = !downloading,
                     onClick = {
                         if (!canInstallUpdates(context)) {
@@ -155,12 +155,15 @@ fun UpdateRow(currentVersion: String, onMessage: (String) -> Unit) {
                                 }
                         }
                     }
-                ) { Text(stringResource(R.string.upd_download), fontWeight = FontWeight.Bold, maxLines = 1) }
-            },
-            dismissButton = {
-                MinicashTextButton(enabled = !downloading, onClick = { state = UpdateState.Idle }) {
+                ) { Text(stringResource(R.string.upd_download), fontWeight = FontWeight.Bold) }
+                MinicashTextButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !downloading,
+                    onClick = { state = UpdateState.Idle }
+                ) {
                     Text(stringResource(R.string.upd_later))
                 }
+              }
             },
             shape = MinicashShapes.Hero
         )

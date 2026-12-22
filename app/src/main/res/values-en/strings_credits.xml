@@ -53,7 +53,7 @@
     <string name="credit_pay_title">Pay toward %1$s</string>
     <string name="credit_installment_line">%1$s • Installment %2$d of %3$d</string>
     <string name="credit_create_expense">Create expense transaction</string>
-    <string name="credit_next_payment">next payment %1$s</string>
+    <string name="credit_next_payment">Due %1$s</string>
     <string name="credit_settled_chip">✓ Settled</string>
     <string name="credit_with_reminder">Payment reminder on</string>
     <string name="credit_progress">%1$d of %2$d</string>

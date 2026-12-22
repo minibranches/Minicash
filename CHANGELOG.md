@@ -2,6 +2,18 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.10.0
+
+### Correcciones
+- **Avisos de créditos ya pagados.** «Pagar mes» anota qué mes quedó cubierto: si adelantas el pago ya no llega el aviso de ese mes, y la tarjeta muestra al inicio la fecha del siguiente pago pendiente (antes se recortaba). Los pagos hechos antes de actualizar no guardaron el mes, así que un aviso puede repetirse una última vez.
+- **Botón cortado al actualizar.** «Descargar e instalar» va a todo el ancho; en los demás diálogos, los botones que no caben bajan de línea.
+
+### Mejoras
+- **Notas de la versión más claras** en el diálogo de actualización: secciones, puntos con la idea principal en negrita, sin los apartados internos y en el idioma de la app cuando las notas lo traen.
+
+### Interno
+- Base de datos versión 8: columna `paidThroughMonth` en los créditos, con migración. Las copias de seguridad anteriores se restauran igual.
+
 ## 1.9.0
 
 ### Novedades

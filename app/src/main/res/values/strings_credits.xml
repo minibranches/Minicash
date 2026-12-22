@@ -53,7 +53,7 @@
     <string name="credit_pay_title">Abonar a %1$s</string>
     <string name="credit_installment_line">%1$s • Mensualidad %2$d de %3$d</string>
     <string name="credit_create_expense">Crear movimiento de gasto</string>
-    <string name="credit_next_payment">próximo pago %1$s</string>
+    <string name="credit_next_payment">Pago %1$s</string>
     <string name="credit_settled_chip">✓ Liquidado</string>
     <string name="credit_with_reminder">Con aviso de pago</string>
     <string name="credit_progress">%1$d de %2$d</string>

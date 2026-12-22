@@ -1,5 +1,6 @@
 package com.uramos.minicash.ui.screens.credits
 
+import com.uramos.minicash.data.Ledger
 import com.uramos.minicash.i18n.AppStrings
 import com.uramos.minicash.R
 import com.uramos.minicash.ui.utils.monthKey
@@ -7,7 +8,6 @@ import com.uramos.minicash.i18n.toCents
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.withTransaction
 import com.uramos.minicash.data.local.MinicashDatabase
 import com.uramos.minicash.data.local.dao.AccountDao
 import com.uramos.minicash.data.local.dao.CreditDao
@@ -16,8 +16,6 @@ import com.uramos.minicash.data.local.dao.TransactionDao
 import com.uramos.minicash.data.local.entities.AccountEntity
 import com.uramos.minicash.data.local.entities.CreditEntity
 import com.uramos.minicash.data.local.entities.CreditInstitutionEntity
-import com.uramos.minicash.data.local.entities.TransactionEntity
-import com.uramos.minicash.data.local.entities.TransactionType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -210,43 +208,10 @@ class CreditsViewModel(
         }
     }
 
-    fun payInstallment(
-        credit: CreditEntity,
-        sourceAccount: AccountEntity,
-        createExpenseTransaction: Boolean
-    ) {
-        if (credit.paidInstallments >= credit.totalInstallments) return
-
-        viewModelScope.launch {
-            val nextInstallment = credit.paidInstallments + 1
-
-            // Transacción, saldo y avance del crédito se confirman juntos o no se aplica ninguno.
-            database.withTransaction {
-                if (createExpenseTransaction) {
-                    val noteText = AppStrings.get(R.string.credit_payment_note, credit.article, nextInstallment, credit.totalInstallments)
-                    transactionDao.insertTransaction(
-                        TransactionEntity(
-                            sourceAccountId = sourceAccount.id,
-                            categoryId = null,
-                            amount = credit.monthlyAmount,
-                            type = TransactionType.EXPENSE,
-                            date = System.currentTimeMillis(),
-                            note = noteText
-                        )
-                    )
-                    accountDao.updateBalance(sourceAccount.id, -credit.monthlyAmount)
-                }
-
-                creditDao.updateCredit(credit.copy(paidInstallments = nextInstallment))
-            }
-        }
-    }
-
+    /** «Pagar mes» sin movimiento: cuenta la mensualidad y anota el mes cubierto. */
     fun incrementInstallment(credit: CreditEntity) {
-        if (credit.paidInstallments < credit.totalInstallments) {
-            viewModelScope.launch {
-                creditDao.updateCredit(credit.copy(paidInstallments = credit.paidInstallments + 1))
-            }
+        viewModelScope.launch {
+            Ledger(database).payInstallment(credit.id, expectedPaid = credit.paidInstallments)
         }
     }
 

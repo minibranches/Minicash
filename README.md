@@ -16,7 +16,7 @@ Hecha con Kotlin, Jetpack Compose y Material 3 Expressive. Disponible en **espa�
 - **Movimientos.** Gastos, ingresos y transferencias entre cuentas, con fecha y **hora** (se edita en el modal y ordena con precisión dentro del día), organizados por mes, con búsqueda (recuerda las búsquedas recientes) y filtros. Se elimina deslizando una fila de derecha a izquierda, con «Deshacer»; la pulsación larga activa la selección múltiple. El botón de agregar despliega Gasto, Ingreso o Transferencia, y el modal sugiere cuenta y categoría a partir de movimientos anteriores. Si un gasto o una transferencia deja la cuenta de origen en negativo, avisa sin bloquear (las tarjetas de crédito no avisan: su saldo negativo es deuda).
 - **Detalle de cuenta.** Saldo, cambio del saldo en los últimos 6 meses y los movimientos de esa cuenta.
 - **Quincenas.** Planeación por quincena: los *planeados* (ingresos, gastos y reembolsos) en tarjetas de dos columnas, ordenados por fecha, con resumen de lo disponible y barra de avance. Abre en la quincena que toca (la siguiente si los gastos de la anterior ya están cubiertos) y las flechas avanzan de quincena en quincena. Las píldoras de Ingresos, Reembolsos y Gastos filtran con un toque; cada tarjeta tiene su botón para marcarla como ejecutada y se copian de una quincena a otra.
-- **Créditos.** Compras a meses en tarjetas de dos columnas, con barra de progreso ondulada, avance por mensualidad, fecha estimada de término y aviso antes de cada pago. El día de pago se configura en la institución (tarjeta o banco) y las compras lo heredan; cada compra puede usar otro día. Los liquidados quedan en una sección plegable.
+- **Créditos.** Compras a meses en tarjetas de dos columnas, con barra de progreso ondulada, avance por mensualidad, fecha estimada de término y aviso antes de cada pago (si adelantas el pago con «Pagar mes», ese mes ya no avisa). El día de pago se configura en la institución (tarjeta o banco) y las compras lo heredan; cada compra puede usar otro día. Los liquidados quedan en una sección plegable.
 - **Reportes.** Dashboard con balance del periodo y tasa de ahorro, ingresos contra gastos por mes (6 o 12 meses), gasto por categoría, balance acumulado y desglose mensual.
 - **Copias de seguridad.** Exportación e importación en JSON, con copia automática opcional. Los movimientos también se exportan a CSV (este mes, últimos 3 meses, este año o todo) para hojas de cálculo; los encabezados salen en el idioma elegido.
 - **Notificaciones.** Avisos de pago de créditos y un recordatorio diario opcional, con su hora configurable. Si el sistema las bloquea, Ajustes lo avisa y lleva a activarlas.
@@ -103,7 +103,7 @@ Las pruebas unitarias cubren el cálculo de fechas de pago y la herencia entre i
 
 ## Estado
 
-Proyecto personal en uso diario. Está en versión 1.9.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
+Proyecto personal en uso diario. Está en versión 1.10.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
 
 ## Licencia
 

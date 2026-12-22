@@ -483,9 +483,14 @@ fun CreditItemCard(
 
     val institution = institutions.firstOrNull { it.id == credit.institutionId }
     val (paymentDay, reminderDays) = com.uramos.minicash.data.util.PaymentSchedule.effectivePayment(credit, institution)
-    val nextPaymentLabel = remember(paymentDay, isCompleted) {
+    val nextPaymentLabel = remember(paymentDay, isCompleted, credit.paidThroughMonth) {
         paymentDay?.takeIf { !isCompleted }?.let { day ->
-            val next = com.uramos.minicash.data.util.PaymentSchedule.nextPayment(day, java.time.LocalDate.now())
+            // El primer pago que falta: uno ya adelantado no vuelve a anunciarse
+            val next = com.uramos.minicash.data.util.PaymentSchedule.nextUnpaidPayment(
+                day,
+                com.uramos.minicash.data.util.PaymentSchedule.parseMonth(credit.paidThroughMonth),
+                java.time.LocalDate.now()
+            )
             appDateFormat("d MMM", "MMM d")
                 .format(Date.from(next.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()))
         }
@@ -497,8 +502,9 @@ fun CreditItemCard(
         "${credit.institution} • $purchaseLabel"
     } else {
         buildString {
+            // La fecha va primero: en la tarjeta angosta lo que se recorta es el final
+            nextPaymentLabel?.let { append(AppStrings.get(R.string.credit_next_payment, it)).append(" • ") }
             append(credit.institution)
-            nextPaymentLabel?.let { append(" • ").append(AppStrings.get(R.string.credit_next_payment, it)) }
         }
     }
 

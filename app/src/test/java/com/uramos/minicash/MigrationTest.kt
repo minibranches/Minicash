@@ -6,6 +6,7 @@ import com.uramos.minicash.data.local.MIGRATION_3_4
 import com.uramos.minicash.data.local.MIGRATION_4_5
 import com.uramos.minicash.data.local.MIGRATION_5_6
 import com.uramos.minicash.data.local.MIGRATION_6_7
+import com.uramos.minicash.data.local.MIGRATION_7_8
 import com.uramos.minicash.data.local.MinicashDatabase
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -38,7 +39,7 @@ class MigrationTest {
     }
 
     private fun migrate(name: String) = Room.databaseBuilder(TestSupport.context, MinicashDatabase::class.java, name)
-        .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+        .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
         .allowMainThreadQueries()
         .build()
 
@@ -80,6 +81,25 @@ class MigrationTest {
 
         assertEquals(15, credit.paymentDay)
         assertEquals(true, credit.paymentOverride)
+        db.close()
+    }
+
+    @Test
+    fun de7a8LosCreditosQuedanSinMesCubierto() {
+        createOldDatabase(7, "m7.db").apply {
+            execSQL(
+                "INSERT INTO credits (id, article, institution, responsible, purchaseDate, totalInstallments, " +
+                    "paidInstallments, monthlyAmount, originalPrice, totalAmount, paymentOverride) " +
+                    "VALUES (1, 'Sala', 'Banco', 'Yo', 1, 12, 3, 1000, 12000, 12000, 0)"
+            )
+            close()
+        }
+
+        val db = migrate("m7.db")
+        val credit = runBlocking { db.creditDao().getAllCreditsList() }.single()
+
+        assertEquals(3, credit.paidInstallments)
+        assertEquals(null, credit.paidThroughMonth)
         db.close()
     }
 }

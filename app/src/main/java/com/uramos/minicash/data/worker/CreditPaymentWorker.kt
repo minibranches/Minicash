@@ -48,6 +48,9 @@ class CreditPaymentWorker(
             if (day == null || daysBefore == null) return@mapNotNull null
             if (credit.paidInstallments >= credit.totalInstallments) return@mapNotNull null
             if (!PaymentSchedule.shouldNotify(day, daysBefore, today)) return@mapNotNull null
+            // Ya se pagó por adelantado: no se avisa
+            val paidThrough = PaymentSchedule.parseMonth(credit.paidThroughMonth)
+            if (PaymentSchedule.isCovered(PaymentSchedule.nextPayment(day, today), paidThrough)) return@mapNotNull null
             credit to day
         }
         if (due.isNotEmpty()) sendNotification(due, today)

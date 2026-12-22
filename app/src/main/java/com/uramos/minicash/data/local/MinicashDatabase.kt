@@ -83,6 +83,13 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
+/** Mes de pago ya cubierto de cada compra, para no avisar de lo que ya se pagó. */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE credits ADD COLUMN paidThroughMonth TEXT")
+    }
+}
+
 @Database(
     entities = [
         AccountEntity::class,
@@ -92,7 +99,7 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         CreditEntity::class,
         CreditInstitutionEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 abstract class MinicashDatabase : RoomDatabase() {
@@ -114,7 +121,7 @@ abstract class MinicashDatabase : RoomDatabase() {
                     MinicashDatabase::class.java,
                     "minicash.db"
                 )
-                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                     .build()
                 INSTANCE = instance
                 instance

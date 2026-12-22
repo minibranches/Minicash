@@ -32,8 +32,8 @@ interface CreditDao {
     @Update
     suspend fun updateCredit(credit: CreditEntity)
 
-    @Query("UPDATE credits SET paidInstallments = paidInstallments + 1 WHERE id = :id AND paidInstallments < totalInstallments")
-    suspend fun payNextInstallment(id: Long)
+    @Query("SELECT * FROM credits WHERE id = :id")
+    suspend fun getCredit(id: Long): CreditEntity?
 
     @Delete
     suspend fun deleteCredit(credit: CreditEntity)

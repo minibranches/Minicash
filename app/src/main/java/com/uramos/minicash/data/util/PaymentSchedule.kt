@@ -30,6 +30,32 @@ object PaymentSchedule {
     fun daysUntilNextPayment(paymentDay: Int, today: LocalDate): Long =
         ChronoUnit.DAYS.between(today, nextPayment(paymentDay, today))
 
+    /** Mes guardado como «2026-12»; nulo si no hay o no se entiende. */
+    fun parseMonth(raw: String?): YearMonth? = raw?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+
+    /**
+     * Mes de pago que cubre una mensualidad pagada en [today]. Con un mes ya cubierto es el siguiente, así un pago
+     * atrasado no silencia el próximo aviso y dos pagos seguidos cubren dos meses; si el registro quedó muy atrás, es
+     * el último vencimiento. Sin registro, es el vencimiento más cercano a hoy (anterior o siguiente).
+     */
+    fun monthCoveredByPayment(paymentDay: Int, paidThrough: YearMonth?, today: LocalDate): YearMonth {
+        val next = nextPayment(paymentDay, today)
+        val last = if (next == today) next else dateIn(YearMonth.from(next).minusMonths(1), paymentDay)
+        if (paidThrough != null) return maxOf(paidThrough.plusMonths(1), YearMonth.from(last))
+        val nextIsCloser = ChronoUnit.DAYS.between(today, next) <= ChronoUnit.DAYS.between(last, today)
+        return YearMonth.from(if (nextIsCloser) next else last)
+    }
+
+    /** `true` si el pago que vence en [due] ya se hizo. */
+    fun isCovered(due: LocalDate, paidThrough: YearMonth?): Boolean =
+        paidThrough != null && YearMonth.from(due) <= paidThrough
+
+    /** Próximo pago que todavía falta hacer: el siguiente vencimiento, o el primero después de lo ya cubierto. */
+    fun nextUnpaidPayment(paymentDay: Int, paidThrough: YearMonth?, today: LocalDate): LocalDate {
+        val next = nextPayment(paymentDay, today)
+        return if (paidThrough != null && isCovered(next, paidThrough)) dateIn(paidThrough.plusMonths(1), paymentDay) else next
+    }
+
     /** `true` si hoy toca avisar: faltan exactamente [daysBefore] días para el próximo pago (0 = el mismo día). */
     fun shouldNotify(paymentDay: Int, daysBefore: Int, today: LocalDate): Boolean =
         daysUntilNextPayment(paymentDay, today) == daysBefore.toLong()

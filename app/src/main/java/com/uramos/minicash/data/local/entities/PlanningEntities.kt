@@ -55,5 +55,7 @@ data class CreditEntity(
     /** Días de anticipación del aviso de pago (0 = el mismo día); solo cuenta si [paymentOverride] está activo. */
     val reminderDaysBefore: Int? = null,
     /** Si es falso la compra hereda el día de pago y el aviso de su institución. */
-    val paymentOverride: Boolean = false
+    val paymentOverride: Boolean = false,
+    /** Último mes de pago ya cubierto con «Pagar mes» («2026-12»); su aviso ya no se manda. */
+    val paidThroughMonth: String? = null
 )
