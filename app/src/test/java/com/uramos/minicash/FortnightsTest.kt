@@ -57,13 +57,43 @@ class FortnightsTest {
         assertEquals(Fortnight(2026, 12, 2), defaultFortnight(LocalDate.of(2027, 1, 3)) { emptyList() })
     }
 
+    private val covered = listOf(item(1, paid = true), item(2, paid = true), item(3, BudgetItemType.INCOME, paid = false))
+
+    private fun defaultWith(today: LocalDate, vararg items: Pair<Fortnight, List<BudgetItemEntity>>) =
+        defaultFortnight(today) { items.toMap()[it].orEmpty() }
+
     @Test
-    fun `con los gastos cubiertos abre la siguiente quincena`() {
-        val paid = listOf(item(1, paid = true), item(2, paid = true), item(3, BudgetItemType.INCOME, paid = false))
-        assertEquals(Fortnight(2026, 12, 2), defaultFortnight(LocalDate.of(2026, 12, 19)) { paid })
-        assertEquals(Fortnight(2027, 1, 1), defaultFortnight(LocalDate.of(2027, 1, 3)) { f ->
-            if (f == Fortnight(2026, 12, 2)) paid else emptyList()
-        })
+    fun `cubierta y con gastos en la siguiente, abre la siguiente`() {
+        val today = LocalDate.of(2026, 12, 19)
+        val next = Fortnight(2026, 12, 2)
+        assertEquals(next, defaultWith(today, Fortnight(2026, 12, 1) to covered, next to listOf(item(4))))
+        // Ya pagada también cuenta como que hay algo planeado
+        assertEquals(next, defaultWith(today, Fortnight(2026, 12, 1) to covered, next to listOf(item(4, paid = true))))
+    }
+
+    @Test
+    fun `el avance tambien cruza de diciembre a enero`() {
+        assertEquals(
+            Fortnight(2027, 1, 1),
+            defaultWith(LocalDate.of(2027, 1, 3), Fortnight(2026, 12, 2) to covered, Fortnight(2027, 1, 1) to listOf(item(4)))
+        )
+    }
+
+    @Test
+    fun `cubierta pero sin gastos en la siguiente, se queda`() {
+        val today = LocalDate.of(2026, 12, 19)
+        val last = Fortnight(2026, 12, 1)
+        assertEquals(last, defaultWith(today, last to covered))
+        assertEquals(last, defaultWith(today, last to covered, Fortnight(2026, 12, 2) to listOf(item(4, BudgetItemType.INCOME))))
+    }
+
+    @Test
+    fun `sin cubrir se queda aunque la siguiente tenga gastos`() {
+        val last = Fortnight(2026, 12, 1)
+        assertEquals(
+            last,
+            defaultWith(LocalDate.of(2026, 12, 19), last to listOf(item(1)), Fortnight(2026, 12, 2) to listOf(item(4)))
+        )
     }
 
     @Test

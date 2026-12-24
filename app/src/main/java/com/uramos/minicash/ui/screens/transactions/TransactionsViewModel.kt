@@ -149,9 +149,7 @@ class TransactionsViewModel(
             val net = income - expense
 
             val filteredList = txList.filter { tx ->
-                val matchesQuery = query.isBlank() ||
-                        (tx.note?.contains(query, ignoreCase = true) == true) ||
-                        tx.type.displayName.contains(query, ignoreCase = true)
+                val matchesQuery = matchesSearch(tx.note, query)
                 val matchesType = typeFilter == null || tx.type == typeFilter
                 val matchesAccount = accountIdFilter == null ||
                         tx.sourceAccountId == accountIdFilter ||
@@ -319,6 +317,13 @@ class TransactionsViewModel(
         viewModelScope.launch { ledger.restore(transactions) }
     }
 }
+
+/**
+ * La búsqueda mira solo lo que escribió la persona (concepto y notas). El tipo no cuenta: «gas» coincidiría con todos
+ * los «Gasto», y para el tipo ya está el filtro.
+ */
+internal fun matchesSearch(note: String?, query: String): Boolean =
+    query.isBlank() || note?.contains(query, ignoreCase = true) == true
 
 /** Cuántos filtros de la hoja hay aplicados: tipo, cuenta y categorías (todas las categorías cuentan como uno). */
 internal fun activeFilterCount(type: TransactionType?, accountId: Long?, categoryIds: Set<Long>): Int =

@@ -2,6 +2,12 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.10.1
+
+### Correcciones
+- **Buscar movimientos.** La búsqueda mira solo el concepto y las notas: «gas» ya no trae todos los gastos.
+- **Quincenas.** Con la quincena cubierta solo se avanza a la siguiente si ya tiene algún gasto planeado; si no, se queda en la cumplida.
+
 ## 1.10.0
 
 ### Correcciones

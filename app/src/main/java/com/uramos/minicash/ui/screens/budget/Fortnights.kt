@@ -33,11 +33,13 @@ data class Fortnight(val year: Int, val month: Int, val half: Int) {
 
 /**
  * La quincena con la que abre la pantalla: la del último pago recibido (la anterior a la de hoy) o, si sus gastos ya
- * están cubiertos, la siguiente. Una sola quincena más: nunca se salta de largo.
+ * están cubiertos y la siguiente tiene algún gasto planeado, la siguiente. Una sola quincena más: nunca se salta de largo.
  */
 fun defaultFortnight(today: LocalDate, itemsOf: (Fortnight) -> List<BudgetItemEntity>): Fortnight {
     val last = Fortnight.containing(today).shifted(-1)
-    return if (isFortnightCovered(itemsOf(last))) last.shifted(1) else last
+    val next = last.shifted(1)
+    val advance = isFortnightCovered(itemsOf(last)) && itemsOf(next).any { it.type == BudgetItemType.EXPENSE }
+    return if (advance) next else last
 }
 
 /** Una quincena está cubierta si tiene gastos y todos ya se ejecutaron; los ingresos pendientes no cuentan. */

@@ -80,8 +80,8 @@ class BudgetViewModel(
         viewModelScope.launch {
             val today = LocalDate.now()
             val lastPaid = Fortnight.containing(today).shifted(-1)
-            val items = budgetDao.getItemsByFortnightList(lastPaid.key)
-            selected.value = defaultFortnight(today) { items }
+            val items = listOf(lastPaid, lastPaid.shifted(1)).associateWith { budgetDao.getItemsByFortnightList(it.key) }
+            selected.value = defaultFortnight(today) { items[it].orEmpty() }
         }
     }
 
