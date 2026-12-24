@@ -186,7 +186,9 @@
     <string name="set_language">Language</string>
     <string name="upd_section">Updates</string>
     <string name="upd_check">Check for updates</string>
-    <string name="upd_note">The app connects to GitHub only when you tap “Check for updates”.</string>
+    <string name="upd_note">The app only connects to GitHub to look for new versions. It doesn’t send your data.</string>
+    <string name="upd_auto">Notify when opening the app</string>
+    <string name="upd_auto_sub">Checks once a day</string>
     <string name="upd_up_to_date">You have the latest version (%1$s)</string>
     <string name="upd_error_offline">Couldn’t connect. Check your connection.</string>
     <string name="upd_error_generic">Couldn’t complete: %1$s</string>

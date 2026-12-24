@@ -263,6 +263,18 @@ class SettingsViewModel(
     val hideInRecents: StateFlow<Boolean> = userPreferences.hideInRecents
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val updateCheckEnabled: StateFlow<Boolean> = userPreferences.updateCheckEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setUpdateCheckEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPreferences.setUpdateCheckEnabled(enabled) }
+    }
+
+    /** «Ahora no» desde Acerca de: tampoco se sugiere al abrir la app. */
+    fun dismissUpdate(version: String) {
+        viewModelScope.launch { userPreferences.setDismissedUpdate(version) }
+    }
+
     val appLockEnabled: StateFlow<Boolean> = userPreferences.appLockEnabled
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 

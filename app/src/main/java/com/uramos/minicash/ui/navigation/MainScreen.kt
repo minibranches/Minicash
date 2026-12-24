@@ -509,7 +509,7 @@ fun MainScreen(
                             ROUTE_HOME -> HomeSettingsScreen(viewModel = settingsViewModel, onBackClick = back)
                             ROUTE_NOTIFICATIONS -> NotificationsSettingsScreen(viewModel = settingsViewModel, onBackClick = back)
                             ROUTE_BACKUPS -> BackupSettingsScreen(viewModel = settingsViewModel, onBackClick = back)
-                            ROUTE_ABOUT -> AboutScreen(onBackClick = back)
+                            ROUTE_ABOUT -> AboutScreen(viewModel = settingsViewModel, onBackClick = back)
                             else -> {
                                 val accountId = route?.removePrefix(ROUTE_ACCOUNT_PREFIX)?.toLongOrNull()
                                 if (route?.startsWith(ROUTE_ACCOUNT_PREFIX) == true && accountId != null) {

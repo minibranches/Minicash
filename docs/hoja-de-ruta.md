@@ -11,7 +11,7 @@ Ideas grandes que todavía no se construyen. Cada una dice qué implica, para de
 
 ## 2. Sincronización con Google Drive
 **Idea:** que los datos se respalden y se sincronicen entre dispositivos.
-- **Cambia la promesa de privacidad:** hoy la app solo usa red para «Buscar actualizaciones» (permiso `INTERNET` desde la 1.7.0, ver CONTRACTS, regla 8). Sincronizar exige además el inicio de sesión de Google y actualizar el README.
+- **Cambia la promesa de privacidad:** hoy la app solo usa red para buscar y descargar actualizaciones (permiso `INTERNET` desde la 1.7.0, ver CONTRACTS, regla 8). Sincronizar exige además el inicio de sesión de Google y actualizar el README.
 - **Opción chica, sin permiso de red:** guardar el respaldo JSON en Drive desde el selector de archivos, que ya funciona hoy.
 - **Opción completa:** carpeta privada de la app en Drive (`appDataFolder`) con el respaldo cifrado. La sincronización entre dos teléfonos necesita resolver conflictos; con dos usuarios editando a la vez lo más simple es "gana el último cambio" por movimiento.
 

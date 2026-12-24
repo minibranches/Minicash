@@ -31,13 +31,13 @@ La interfaz está en español e inglés. Se elige al empezar (primer paso del as
 
 ## Privacidad
 
-Los datos se guardan únicamente en una base de datos local (Room) del dispositivo. La app no pide cuenta, no envía tus finanzas a ningún lado y las copias de seguridad las guardas tú donde prefieras. Usa Internet solo cuando tocas **Buscar actualizaciones** (Ajustes → Acerca de): consulta el último release de GitHub y, si hay uno nuevo y lo aceptas, descarga el APK, verifica su SHA-256 y abre el instalador del sistema; Android solo lo instala si trae la misma firma. Android tampoco los sube a su copia en la nube; al configurar un teléfono nuevo sí pasan por transferencia directa (en Android 9 o posterior). No hay conexiones en segundo plano. El bloqueo opcional lo resuelve el sistema: la app solo recibe si la verificación tuvo éxito.
+Los datos se guardan únicamente en una base de datos local (Room) del dispositivo. La app no pide cuenta, no envía tus finanzas a ningún lado y las copias de seguridad las guardas tú donde prefieras. Usa Internet solo para actualizarse: al abrirla (como mucho una vez al día; se apaga en Ajustes → Acerca de → **Avisar al abrir la app**) o cuando tocas **Buscar actualizaciones**, consulta el último release de GitHub y, si hay uno nuevo y lo aceptas, descarga el APK, verifica su SHA-256 y abre el instalador del sistema; Android solo lo instala si trae la misma firma. Android tampoco los sube a su copia en la nube; al configurar un teléfono nuevo sí pasan por transferencia directa (en Android 9 o posterior). No hay conexiones en segundo plano. El bloqueo opcional lo resuelve el sistema: la app solo recibe si la verificación tuvo éxito.
 
 ## Instalación
 
 1. Descarga el APK más reciente de la sección de [Releases](https://github.com/minibranches/Minicash/releases) (o compílalo tú, ver más abajo).
 2. Ábrelo en tu teléfono y permite la instalación desde ese origen si Android lo pide.
-3. En la primera apertura, un asistente de bienvenida te guía para empezar. Para actualizar, usa **Ajustes → Acerca de → Buscar actualizaciones** o baja el APK nuevo de Releases. En Android 13 o superior, la app pide permiso de notificaciones si hay avisos programados.
+3. En la primera apertura, un asistente de bienvenida te guía para empezar. Cuando haya una versión nueva, la app te la ofrece al abrirla; también puedes usar **Ajustes → Acerca de → Buscar actualizaciones** o baja el APK nuevo de Releases. En Android 13 o superior, la app pide permiso de notificaciones si hay avisos programados.
 
 Requiere Android 8.0 (API 26) o superior.
 
@@ -71,7 +71,7 @@ La firma de release se configura con un archivo `keystore.properties` en la raí
 | Tareas en segundo plano | WorkManager (avisos de pago, recordatorio diario y copias automáticas) |
 | Widgets | Jetpack Glance |
 | Respaldos | Gson, formato JSON versionado |
-| Actualizaciones | `HttpURLConnection` hacia GitHub Releases, solo bajo demanda |
+| Actualizaciones | `HttpURLConnection` hacia GitHub Releases, al abrir la app (una vez al día, opcional) o bajo demanda |
 | Reordenar listas | `sh.calvin.reorderable` |
 
 ## Estructura
@@ -103,7 +103,7 @@ Las pruebas unitarias cubren el cálculo de fechas de pago y la herencia entre i
 
 ## Estado
 
-Proyecto personal en uso diario. Está en versión 1.10.1. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
+Proyecto personal en uso diario. Está en versión 1.11.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
 
 ## Licencia
 

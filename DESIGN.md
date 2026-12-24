@@ -285,7 +285,7 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 
 - **Hora.** En el modal de movimientos, junto a la píldora de la fecha va otra con la hora (`TransactionTimeChip`, mismo estilo). Las filas muestran la hora delante de la cuenta; el formato sigue el idioma (`HH:mm` / `h:mm a`).
 - **Aviso de saldo.** `OverdraftWarning`: ícono de advertencia y texto en color `error` sobre «Guardar», en el lugar del mensaje de qué falta. Informa; nunca deshabilita el botón.
-- **Actualizaciones.** `UpdateRow` en Acerca de usa la fila estándar con indicador circular mientras consulta; el diálogo de versión nueva trae tamaño, notas con desplazamiento y barra de progreso al descargar.
+- **Actualizaciones.** `UpdateRow` en Acerca de usa la fila estándar con indicador circular mientras consulta; el diálogo de versión nueva trae tamaño, notas con desplazamiento y barra de progreso al descargar. El mismo diálogo (`UpdateDialog`) aparece al abrir la app si `UpdateViewModel` encuentra una versión nueva: una revisión al día, sin mensajes si falla, sin interrumpir los atajos y sin repetir una versión rechazada con «Ahora no».
 
 ## 11. Decisiones del PO
 

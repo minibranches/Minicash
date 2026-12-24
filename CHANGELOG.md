@@ -2,6 +2,11 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.11.0
+
+### Novedades
+- **Aviso de versión nueva al abrir la app.** Minicash revisa en GitHub, como mucho una vez al día, si hay una versión nueva y la ofrece al abrirse. Con «Ahora no» no vuelve a sugerir esa versión; sigue en Acerca de → Buscar actualizaciones. Se apaga en Ajustes → Acerca de → «Avisar al abrir la app». La consulta no envía datos de tus finanzas.
+
 ## 1.10.1
 
 ### Correcciones

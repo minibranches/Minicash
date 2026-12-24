@@ -84,6 +84,9 @@ class UserPreferences(private val context: Context) {
         val CREDIT_REMINDER_HOUR = androidx.datastore.preferences.core.intPreferencesKey("credit_reminder_hour")
         val CREDIT_REMINDER_MINUTE = androidx.datastore.preferences.core.intPreferencesKey("credit_reminder_minute")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
+        val UPDATE_CHECK_ENABLED = booleanPreferencesKey("update_check_enabled")
+        val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
+        val DISMISSED_UPDATE = stringPreferencesKey("dismissed_update")
         val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
         val APP_LOCK_TIMEOUT_MINUTES = androidx.datastore.preferences.core.intPreferencesKey("app_lock_timeout_minutes")
         val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
@@ -187,6 +190,27 @@ class UserPreferences(private val context: Context) {
 
     suspend fun clearRecentSearches() {
         context.dataStore.edit { prefs -> prefs.remove(RECENT_SEARCHES) }
+    }
+
+    /** Revisar al abrir la app si hay una versión nueva. Preferencia de este dispositivo: no viaja en las copias. */
+    val updateCheckEnabled: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[UPDATE_CHECK_ENABLED] ?: true }
+
+    suspend fun setUpdateCheckEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[UPDATE_CHECK_ENABLED] = enabled }
+    }
+
+    /** Cuándo se revisó por última vez con éxito al abrir la app; 0 si nunca. */
+    val lastUpdateCheck: Flow<Long> = context.dataStore.data.map { prefs -> prefs[LAST_UPDATE_CHECK] ?: 0L }
+
+    suspend fun setLastUpdateCheck(timestamp: Long) {
+        context.dataStore.edit { prefs -> prefs[LAST_UPDATE_CHECK] = timestamp }
+    }
+
+    /** Versión que se rechazó con «Ahora no»; no se vuelve a sugerir al abrir. */
+    val dismissedUpdate: Flow<String?> = context.dataStore.data.map { prefs -> prefs[DISMISSED_UPDATE] }
+
+    suspend fun setDismissedUpdate(version: String) {
+        context.dataStore.edit { prefs -> prefs[DISMISSED_UPDATE] = version }
     }
 
     /** Bloqueo de la app con la huella, el rostro o el PIN del dispositivo. */

@@ -56,7 +56,19 @@ fun parseLatestRelease(json: String): ReleaseInfo? = runCatching {
     )
 }.getOrNull()
 
-/** Consulta el último release. Solo se llama cuando la persona toca «Buscar actualizaciones». */
+/** Tiempo mínimo entre dos revisiones automáticas. */
+private const val AUTO_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
+
+/** Si al abrir la app toca revisar: activado y sin una revisión en las últimas 24 horas. */
+fun shouldCheckOnOpen(enabled: Boolean, lastCheck: Long, now: Long): Boolean =
+    // Un reloj atrasado dejaría la última revisión en el futuro: también se revisa
+    enabled && (now - lastCheck >= AUTO_CHECK_INTERVAL_MS || lastCheck > now)
+
+/** Si se sugiere [remote] al abrir: es posterior a la instalada y no es la que se rechazó con «Ahora no». */
+fun shouldSuggest(remote: String, current: String, dismissed: String?): Boolean =
+    isNewerVersion(remote, current) && remote != dismissed
+
+/** Consulta el último release: al tocar «Buscar actualizaciones» o, si está activado, al abrir la app. */
 suspend fun fetchLatestRelease(): Result<ReleaseInfo> = withContext(Dispatchers.IO) {
     runCatching {
         val connection = URL(RELEASES_API_URL).openConnection() as HttpURLConnection

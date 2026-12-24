@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uramos.minicash.ui.components.MinicashLogo
 import com.uramos.minicash.ui.components.MinicashRowGroup
 import com.uramos.minicash.ui.components.MinicashOptionRow
@@ -57,7 +59,8 @@ private const val REPOSITORY_URL = "https://github.com/minibranches/minicash"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(onBackClick: () -> Unit) {
+fun AboutScreen(viewModel: SettingsViewModel, onBackClick: () -> Unit) {
+    val updateCheckEnabled by viewModel.updateCheckEnabled.collectAsStateWithLifecycle()
     val spacing = MinicashThemeExtensions.spacing
     val context = LocalContext.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -127,7 +130,13 @@ fun AboutScreen(onBackClick: () -> Unit) {
 
             item { MinicashSectionLabel(stringResource(R.string.upd_section)) }
             item {
-                UpdateRow(currentVersion = versionName, onMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } })
+                UpdateRow(
+                    currentVersion = versionName,
+                    checkOnOpen = updateCheckEnabled,
+                    onCheckOnOpenChange = viewModel::setUpdateCheckEnabled,
+                    onLater = viewModel::dismissUpdate,
+                    onMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
+                )
             }
             item { MinicashSectionNote(stringResource(R.string.upd_note)) }
 
@@ -159,7 +168,7 @@ fun AboutScreen(onBackClick: () -> Unit) {
     }
 }
 
-private fun appVersionName(context: Context): String =
+internal fun appVersionName(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
         .getOrNull() ?: "1.0"
 

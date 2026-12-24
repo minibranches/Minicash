@@ -9,6 +9,10 @@ import androidx.compose.runtime.LaunchedEffect
 import android.view.WindowManager
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import com.uramos.minicash.ui.screens.settings.UpdateDialog
+import com.uramos.minicash.ui.screens.settings.appVersionName
 import androidx.appcompat.app.AppCompatActivity
 import android.os.SystemClock
 import com.uramos.minicash.ui.security.LockScreen
@@ -59,6 +63,9 @@ import kotlinx.coroutines.runBlocking
 class MainActivity : AppCompatActivity() {
 
     private val session: AppSessionViewModel by viewModels()
+    private val updates: UpdateViewModel by viewModels {
+        viewModelFactory { initializer { UpdateViewModel(UserPreferences(applicationContext), appVersionName(applicationContext)) } }
+    }
     private var promptShowing = false
     private lateinit var db: MinicashDatabase
     private lateinit var userPreferences: UserPreferences
@@ -217,7 +224,8 @@ class MainActivity : AppCompatActivity() {
                         budgetViewModel = budgetViewModel,
                         creditsViewModel = creditsViewModel,
                         reportsViewModel = reportsViewModel,
-                        settingsViewModel = settingsViewModel
+                        settingsViewModel = settingsViewModel,
+                        updates = updates
                     )
                 }
             }
@@ -228,6 +236,12 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         checkAutoBackup()
         evaluateLock()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Si se abrió con un atajo, la persona va a anotar algo: la sugerencia espera a otra ocasión
+        if (session.pendingShortcut == null) updates.checkOnOpen()
     }
 
     /** Decide si hace falta bloquear al volver a la app; si ya está bloqueada se queda así hasta desbloquear. */
@@ -310,7 +324,8 @@ fun AppNavigation(
     budgetViewModel: BudgetViewModel,
     creditsViewModel: CreditsViewModel,
     reportsViewModel: ReportsViewModel,
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: SettingsViewModel,
+    updates: UpdateViewModel
 ) {
     val isOnboardingCompleted by remember { userPreferences.isOnboardingCompleted }
         .collectAsStateWithLifecycle(initialValue = null)
@@ -352,6 +367,16 @@ fun AppNavigation(
                 reportsViewModel = reportsViewModel,
                 settingsViewModel = settingsViewModel
             )
+            val context = LocalContext.current
+            val suggested by updates.suggested.collectAsStateWithLifecycle()
+            suggested?.let { release ->
+                UpdateDialog(
+                    release = release,
+                    onLater = updates::later,
+                    onFinished = updates::close,
+                    onMessage = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+                )
+            }
         }
     }
 }
