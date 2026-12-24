@@ -6,10 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -19,6 +17,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.uramos.minicash.R
 import com.uramos.minicash.ui.theme.minicashSpatialSpec
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,57 +41,48 @@ fun MinicashColorPicker(
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberMinicashHaptics()
-    val scrollState = rememberScrollState()
+    var showPastel by remember { mutableStateOf(ColorPalette.isPastel(selectedColorHex)) }
+    val strongLabel = stringResource(R.string.color_strong)
+    val pastelLabel = stringResource(R.string.color_pastel)
 
-    val vibrantColors = listOf(
-        "#1A73E8", "#00838F", "#2E7D32", "#689F38", "#F57C00", "#D32F2F", "#C2185B", "#7B1FA2",
-        "#795548", "#607D8B", "#00BFA5", "#FF7043"
-    )
-
-    val pastelColors = listOf(
-        "#D2E3FC", "#B2EBF2", "#C8E6C9", "#DCEDC8", "#FFECB3", "#FFCDD2", "#F8BBD0", "#E1BEE7",
-        "#D7CCC8", "#CFD8DC", "#A7FFEB", "#FFCCBC"
-    )
-
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .horizontalScroll(scrollState)
+            .padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            // Fila 1: Tonos vivos
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                vibrantColors.forEach { hex ->
-                    ColorSwatch(
-                        hexColor = hex,
-                        isSelected = selectedColorHex.equals(hex, ignoreCase = true),
-                        onClick = {
-                            haptics.click()
-                            onColorSelected(hex)
-                        }
-                    )
-                }
-            }
+        MinicashSegmentedChoice(
+            options = listOf(false, true),
+            isSelected = { showPastel == it },
+            onSelect = {
+                haptics.tick()
+                showPastel = it
+            },
+            label = { if (it) pastelLabel else strongLabel }
+        )
 
-            // Fila 2: Tonos pastel sincronizados
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pastelColors.forEach { hex ->
-                    ColorSwatch(
-                        hexColor = hex,
-                        isSelected = selectedColorHex.equals(hex, ignoreCase = true),
-                        onClick = {
-                            haptics.click()
-                            onColorSelected(hex)
-                        }
-                    )
+        val colors = if (showPastel) ColorPalette.pastel else ColorPalette.strong
+        colors.chunked(COLUMNS).forEach { row ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                row.forEach { hex ->
+                    // La celda mide lo que el tono elegido: al crecer no empuja a los demás
+                    Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                        ColorSwatch(
+                            hexColor = hex,
+                            isSelected = selectedColorHex.equals(hex, ignoreCase = true),
+                            onClick = {
+                                haptics.click()
+                                onColorSelected(hex)
+                            }
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+private const val COLUMNS = 6
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

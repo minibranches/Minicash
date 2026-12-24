@@ -2,6 +2,19 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.12.0
+
+### Novedades
+- **Más colores.** 24 tonos fuertes y 24 pastel en dos pestañas, todos a la vista, para categorías, cuentas, créditos e instituciones.
+- **Ícono de la app a tu gusto.** En Ajustes → Apariencia: seis colores y cuatro de temporada (San Valentín, Fiestas patrias, Día de Muertos y Navidad). «Cambiar por temporada» lo cambia solo en sus fechas y regresa al que elegiste. El cambio se aplica al salir de la app.
+- **Categoría y cuenta automáticas.** Al escribir un concepto que ya usaste se llenan solas; lo que eliges a mano no se toca.
+- **El botón dice qué falta** («Escribir concepto», «Ingresar monto», «Elegir categoría») y te lleva ahí.
+- **Borrador.** Si cierras un movimiento a medias, tienes unos segundos para retomarlo.
+- **Monto en el concepto.** Si escribes solo un número en el concepto, pasa al monto.
+
+### Mejoras
+- **Teclado numérico** con las operaciones siempre a la vista y teclas más compactas.
+
 ## 1.11.0
 
 ### Novedades

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Pantalla de arranque de cada ícono (Android 12+, ver AppIconSwitcher) -->
+    <style name="Theme.Minicash.Starting.Green">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_green_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Purple">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_purple_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Pink">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_pink_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Orange">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_orange_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Dark">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_dark_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Christmas">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_christmas_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Deadday">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_deadday_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Independence">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_independence_foreground</item>
+    </style>
+    <style name="Theme.Minicash.Starting.Valentine">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_valentine_foreground</item>
+    </style>
+
+</resources>

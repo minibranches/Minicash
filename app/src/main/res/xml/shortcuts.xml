@@ -9,7 +9,7 @@
         <intent
             android:action="com.uramos.minicash.ACTION_NEW_EXPENSE"
             android:targetPackage="com.uramos.minicash"
-            android:targetClass="com.uramos.minicash.MainActivity">
+            android:targetClass="com.uramos.minicash.MinicashActivity">
             <extra android:name="shortcut_action" android:value="EXPENSE" />
         </intent>
     </shortcut>
@@ -22,7 +22,7 @@
         <intent
             android:action="com.uramos.minicash.ACTION_NEW_INCOME"
             android:targetPackage="com.uramos.minicash"
-            android:targetClass="com.uramos.minicash.MainActivity">
+            android:targetClass="com.uramos.minicash.MinicashActivity">
             <extra android:name="shortcut_action" android:value="INCOME" />
         </intent>
     </shortcut>
@@ -35,7 +35,7 @@
         <intent
             android:action="com.uramos.minicash.ACTION_NEW_TRANSFER"
             android:targetPackage="com.uramos.minicash"
-            android:targetClass="com.uramos.minicash.MainActivity">
+            android:targetClass="com.uramos.minicash.MinicashActivity">
             <extra android:name="shortcut_action" android:value="TRANSFER" />
         </intent>
     </shortcut>

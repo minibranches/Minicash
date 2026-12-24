@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -47,7 +48,15 @@ data class AddTransactionUiState(
     val selectedDate: Long = System.currentTimeMillis(),
     val autocompleteSuggestions: List<AutocompleteSuggestion> = emptyList(),
     /** Planeado o cuota que se está pagando con este formulario. */
-    val settles: Settles? = null
+    val settles: Settles? = null,
+    /** Lo elegido a mano no lo pisa el llenado automático. */
+    val categoryByUser: Boolean = false,
+    val accountByUser: Boolean = false,
+    /** Lo llenado solo se retira si el concepto deja de coincidir. */
+    val categoryAuto: Boolean = false,
+    val accountAuto: Boolean = false,
+    /** Viene de un borrador retomado: al cerrarse vuelve a ser borrador aunque no se le toque nada. */
+    val resumed: Boolean = false
 )
 
 class AddTransactionViewModel(
@@ -72,12 +81,41 @@ class AddTransactionViewModel(
 
     fun onTypeChange(type: TransactionType) {
         suggestionsJob?.cancel()
-        _uiState.update { it.copy(type = type, selectedCategoryId = null, autocompleteSuggestions = emptyList()) }
+        _uiState.update {
+            it.copy(
+                type = type,
+                selectedCategoryId = null,
+                categoryByUser = false,
+                categoryAuto = false,
+                selectedAccountId = if (it.accountAuto) null else it.selectedAccountId,
+                accountAuto = false,
+                autocompleteSuggestions = emptyList()
+            )
+        }
+        // Con el concepto ya escrito, el otro tipo tiene su propio historial
+        if (_uiState.value.concept.isNotBlank()) onConceptChange(_uiState.value.concept)
     }
 
-    private fun normalizeText(input: String): String {
-        val normalized = java.text.Normalizer.normalize(input.trim(), java.text.Normalizer.Form.NFD)
-        return normalized.replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "").lowercase()
+    /** Aplica categoría y cuenta de [source]; sin coincidencia retira solo lo que se había llenado así. */
+    private fun autoFill(source: TransactionEntity?) {
+        _uiState.update { state ->
+            state.copy(
+                selectedCategoryId = when {
+                    state.categoryByUser -> state.selectedCategoryId
+                    source != null -> source.categoryId
+                    state.categoryAuto -> null
+                    else -> state.selectedCategoryId
+                },
+                categoryAuto = !state.categoryByUser && source != null,
+                selectedAccountId = when {
+                    state.accountByUser -> state.selectedAccountId
+                    source != null -> source.sourceAccountId
+                    state.accountAuto -> null
+                    else -> state.selectedAccountId
+                },
+                accountAuto = !state.accountByUser && source != null
+            )
+        }
     }
 
     fun onConceptChange(concept: String) {
@@ -85,69 +123,62 @@ class AddTransactionViewModel(
 
         // La búsqueda anterior ya no vale: si terminara tarde pisaría las sugerencias de lo que se ve ahora
         suggestionsJob?.cancel()
-        val normalizedQuery = normalizeText(concept)
+        val normalizedQuery = normalizeConcept(concept)
         val currentType = _uiState.value.type
 
-        if (normalizedQuery.length >= 2 && currentType != TransactionType.TRANSFER) {
-            suggestionsJob = viewModelScope.launch {
-                val sortedTx = history ?: transactionDao.getAllTransactionsList().sortedByDescending { it.date }.also { history = it }
-
-                val matchingTxList = sortedTx.filter { tx ->
-                    if (tx.type != currentType) return@filter false
-                    val txConcept = tx.note?.substringBefore(" • ")?.trim().orEmpty()
-                    txConcept.isNotEmpty() && normalizeText(txConcept).contains(normalizedQuery)
-                }
-
-                val uniqueMatches = matchingTxList
-                    .distinctBy { tx ->
-                        val txConcept = tx.note?.substringBefore(" • ")?.trim().orEmpty()
-                        Triple(
-                            normalizeText(txConcept),
-                            tx.categoryId,
-                            tx.sourceAccountId
-                        )
-                    }
-                    .take(5)
-
-                if (uniqueMatches.size == 1) {
-                    val singleMatch = uniqueMatches.first()
-                    val singleConcept = singleMatch.note?.substringBefore(" • ")?.trim().orEmpty()
-                    val currentState = _uiState.value
-                    if (currentState.concept.trim() == singleConcept &&
-                        currentState.selectedCategoryId == singleMatch.categoryId &&
-                        currentState.selectedAccountId == singleMatch.sourceAccountId) {
-                        _uiState.update { it.copy(autocompleteSuggestions = emptyList()) }
-                        return@launch
-                    }
-                }
-
-                if (uniqueMatches.isNotEmpty()) {
-                    val allCategories = categoryDao.getAllCategoriesList()
-                    val allAccounts = accountDao.getAllAccountsList()
-
-                    val suggestions = uniqueMatches.map { match ->
-                        val conceptStr = match.note?.substringBefore(" • ")?.trim() ?: concept.trim()
-                        val catName = match.categoryId?.let { catId ->
-                            allCategories.firstOrNull { it.id == catId }?.name
-                        }
-                        val accName = allAccounts.firstOrNull { it.id == match.sourceAccountId }?.name ?: AppStrings.get(R.string.tx_account)
-
-                        AutocompleteSuggestion(
-                            concept = conceptStr,
-                            categoryId = match.categoryId,
-                            categoryName = catName,
-                            sourceAccountId = match.sourceAccountId,
-                            accountName = accName
-                        )
-                    }
-                    _uiState.update { it.copy(autocompleteSuggestions = suggestions) }
-                } else {
-                    _uiState.update { it.copy(autocompleteSuggestions = emptyList()) }
-                }
-            }
-        } else {
+        if (normalizedQuery.isEmpty() || currentType == TransactionType.TRANSFER) {
+            autoFill(null)
             _uiState.update { it.copy(autocompleteSuggestions = emptyList()) }
+            return
         }
+
+        suggestionsJob = viewModelScope.launch {
+            val sortedTx = history ?: transactionDao.getAllTransactionsList().sortedByDescending { it.date }.also { history = it }
+            val allCategories = categoryDao.getAllCategoriesList()
+            val allAccounts = accountDao.getAllAccountsList()
+
+            autoFill(
+                autoFillSource(
+                    concept, currentType, sortedTx,
+                    categoryIds = allCategories.filter { it.isActive }.map { it.id }.toSet(),
+                    accountIds = allAccounts.map { it.id }.toSet()
+                )
+            )
+
+            val uniqueMatches = if (normalizedQuery.length < 2) emptyList() else sortedTx
+                .filter { it.type == currentType && it.concept().isNotEmpty() && normalizeConcept(it.concept()).contains(normalizedQuery) }
+                .distinctBy { Triple(normalizeConcept(it.concept()), it.categoryId, it.sourceAccountId) }
+                .take(5)
+
+            // Si la única coincidencia ya está puesta tal cual, no hay nada que sugerir
+            val current = _uiState.value
+            val alreadyApplied = uniqueMatches.singleOrNull()?.let {
+                current.concept.trim() == it.concept() &&
+                    current.selectedCategoryId == it.categoryId &&
+                    current.selectedAccountId == it.sourceAccountId
+            } == true
+
+            val suggestions = if (alreadyApplied) emptyList() else uniqueMatches.map { match ->
+                AutocompleteSuggestion(
+                    concept = match.concept(),
+                    categoryId = match.categoryId,
+                    categoryName = match.categoryId?.let { id -> allCategories.firstOrNull { it.id == id }?.name },
+                    sourceAccountId = match.sourceAccountId,
+                    accountName = allAccounts.firstOrNull { it.id == match.sourceAccountId }?.name ?: AppStrings.get(R.string.tx_account)
+                )
+            }
+            _uiState.update { it.copy(autocompleteSuggestions = suggestions) }
+        }
+    }
+
+    /** Si el concepto es solo un número y falta el monto, lo pasa al monto y deja el concepto libre. */
+    fun moveConceptToAmount(): Boolean {
+        val state = _uiState.value
+        if (state.type == TransactionType.TRANSFER || state.amountExpression.isNotBlank()) return false
+        val amount = amountFromConcept(state.concept) ?: return false
+        _uiState.update { it.copy(amountExpression = amount, calculatedAmount = evaluateMathExpression(amount)) }
+        onConceptChange("")
+        return true
     }
 
     fun applySuggestion(suggestion: AutocompleteSuggestion) {
@@ -157,6 +188,8 @@ class AddTransactionViewModel(
                 concept = suggestion.concept,
                 selectedCategoryId = suggestion.categoryId ?: state.selectedCategoryId,
                 selectedAccountId = suggestion.sourceAccountId,
+                categoryByUser = suggestion.categoryId != null || state.categoryByUser,
+                accountByUser = true,
                 autocompleteSuggestions = emptyList()
             )
         }
@@ -179,6 +212,26 @@ class AddTransactionViewModel(
         resetState()
     }
 
+    private val _draft = MutableStateFlow<AddTransactionUiState?>(null)
+
+    /** Lo que se cerró a medias; vive unos segundos, solo en memoria. */
+    val draft: StateFlow<AddTransactionUiState?> = _draft.asStateFlow()
+
+    fun keepDraft() {
+        _draft.value = _uiState.value.copy(autocompleteSuggestions = emptyList())
+    }
+
+    fun resumeDraft() {
+        val saved = _draft.value ?: return
+        _draft.value = null
+        resetState()
+        _uiState.value = saved.copy(resumed = true)
+    }
+
+    fun discardDraft() {
+        _draft.value = null
+    }
+
     fun onNoteChange(note: String) {
         _uiState.update { it.copy(note = note) }
     }
@@ -192,7 +245,7 @@ class AddTransactionViewModel(
     }
 
     fun onAccountSelect(accountId: Long) {
-        _uiState.update { it.copy(selectedAccountId = accountId) }
+        _uiState.update { it.copy(selectedAccountId = accountId, accountByUser = true, accountAuto = false) }
     }
 
     fun setSourceAccount(accountId: Long) {
@@ -208,7 +261,7 @@ class AddTransactionViewModel(
     }
 
     fun onCategorySelect(categoryId: Long) {
-        _uiState.update { it.copy(selectedCategoryId = categoryId) }
+        _uiState.update { it.copy(selectedCategoryId = categoryId, categoryByUser = true, categoryAuto = false) }
     }
 
     fun prefillForBudgetItem(item: com.uramos.minicash.data.local.entities.BudgetItemEntity) {
@@ -257,7 +310,7 @@ class AddTransactionViewModel(
         if (name.isBlank()) return
         viewModelScope.launch {
             val id = categoryDao.findOrCreateByName(name, type)
-            _uiState.update { it.copy(selectedCategoryId = id) }
+            _uiState.update { it.copy(selectedCategoryId = id, categoryByUser = true, categoryAuto = false) }
         }
     }
 

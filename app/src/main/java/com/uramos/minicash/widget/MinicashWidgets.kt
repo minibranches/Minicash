@@ -37,7 +37,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import com.uramos.minicash.MainActivity
+import com.uramos.minicash.MinicashActivity
 import com.uramos.minicash.R
 import com.uramos.minicash.i18n.toCurrencyFormat
 import kotlinx.coroutines.CoroutineScope
@@ -49,10 +49,10 @@ internal const val ACTION_EXPENSE = "com.uramos.minicash.ACTION_NEW_EXPENSE"
 internal const val ACTION_INCOME = "com.uramos.minicash.ACTION_NEW_INCOME"
 internal const val ACTION_TRANSFER = "com.uramos.minicash.ACTION_NEW_TRANSFER"
 
-/** Mismas acciones que los atajos de la app: `MainActivity` las traduce a "nuevo gasto / ingreso / transferencia". */
+/** Mismas acciones que los atajos de la app: `MinicashActivity` las traduce a "nuevo gasto / ingreso / transferencia". */
 private fun quickAction(context: Context, action: String, extra: String): Action =
     actionStartActivity(
-        Intent(context, MainActivity::class.java).apply {
+        Intent(context, MinicashActivity::class.java).apply {
             this.action = action
             putExtra("shortcut_action", extra)
             // Si la app ya está abierta se reutiliza en lugar de abrir otra copia encima
@@ -62,7 +62,7 @@ private fun quickAction(context: Context, action: String, extra: String): Action
 
 private fun openAppAction(context: Context): Action =
     actionStartActivity(
-        Intent(context, MainActivity::class.java).apply {
+        Intent(context, MinicashActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
     )

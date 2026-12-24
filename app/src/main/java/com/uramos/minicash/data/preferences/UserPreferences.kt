@@ -87,6 +87,8 @@ class UserPreferences(private val context: Context) {
         val UPDATE_CHECK_ENABLED = booleanPreferencesKey("update_check_enabled")
         val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
         val DISMISSED_UPDATE = stringPreferencesKey("dismissed_update")
+        val APP_ICON = stringPreferencesKey("app_icon")
+        val SEASONAL_ICON = booleanPreferencesKey("seasonal_icon")
         val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
         val APP_LOCK_TIMEOUT_MINUTES = androidx.datastore.preferences.core.intPreferencesKey("app_lock_timeout_minutes")
         val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
@@ -211,6 +213,21 @@ class UserPreferences(private val context: Context) {
 
     suspend fun setDismissedUpdate(version: String) {
         context.dataStore.edit { prefs -> prefs[DISMISSED_UPDATE] = version }
+    }
+
+    /** Ícono elegido; si está activada la temporada se ve otro mientras dure. Solo de este dispositivo. */
+    val appIcon: Flow<AppIcon> = context.dataStore.data.map { prefs ->
+        AppIcon.entries.firstOrNull { it.name == prefs[APP_ICON] } ?: AppIcon.BLUE
+    }
+
+    suspend fun setAppIcon(icon: AppIcon) {
+        context.dataStore.edit { prefs -> prefs[APP_ICON] = icon.name }
+    }
+
+    val seasonalIcon: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[SEASONAL_ICON] ?: false }
+
+    suspend fun setSeasonalIcon(enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[SEASONAL_ICON] = enabled }
     }
 
     /** Bloqueo de la app con la huella, el rostro o el PIN del dispositivo. */

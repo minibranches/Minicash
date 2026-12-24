@@ -38,4 +38,13 @@
     <string name="tx_delete_confirm_text">Se quitará el movimiento y el saldo de la cuenta se ajusta. Podrás deshacerlo unos segundos.</string>
     <string name="tx_time_title">Hora del movimiento</string>
     <string name="tx_overdraft">%1$s quedará en %2$s</string>
+    <string name="tx_step_concept">Escribir concepto</string>
+    <string name="tx_step_amount">Ingresar monto</string>
+    <string name="tx_step_category">Elegir categoría</string>
+    <string name="tx_step_account">Elegir cuenta</string>
+    <string name="tx_add_expense">Agregar gasto</string>
+    <string name="tx_add_income">Agregar ingreso</string>
+    <string name="tx_add_transfer">Agregar transferencia</string>
+    <string name="tx_draft">Borrador</string>
+    <string name="tx_draft_resume">Retomar</string>
 </resources>

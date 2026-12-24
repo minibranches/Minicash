@@ -33,6 +33,7 @@ import com.uramos.minicash.data.worker.CreditPaymentScheduler
 import com.uramos.minicash.data.worker.ReminderScheduler
 
 import com.uramos.minicash.data.preferences.FontPreference
+import com.uramos.minicash.data.preferences.AppIcon
 import com.uramos.minicash.data.preferences.NavBarStyle
 
 const val MAX_USER_NAME_LENGTH = 30
@@ -335,6 +336,20 @@ class SettingsViewModel(
 
     fun setRefreshRateLimit(hz: Int) {
         viewModelScope.launch { userPreferences.setRefreshRateLimit(hz) }
+    }
+
+    val appIcon: StateFlow<AppIcon> = userPreferences.appIcon
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppIcon.BLUE)
+
+    val seasonalIcon: StateFlow<Boolean> = userPreferences.seasonalIcon
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setAppIcon(icon: AppIcon) {
+        viewModelScope.launch { userPreferences.setAppIcon(icon) }
+    }
+
+    fun setSeasonalIcon(enabled: Boolean) {
+        viewModelScope.launch { userPreferences.setSeasonalIcon(enabled) }
     }
 
     fun setHideInRecents(enabled: Boolean) {

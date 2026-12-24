@@ -16,7 +16,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.uramos.minicash.MainActivity
+import com.uramos.minicash.MinicashActivity
 import com.uramos.minicash.R
 import com.uramos.minicash.data.local.MinicashDatabase
 import com.uramos.minicash.data.local.entities.CreditEntity
@@ -86,7 +86,7 @@ class CreditPaymentWorker(
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
             0,
-            Intent(applicationContext, MainActivity::class.java).apply {
+            Intent(applicationContext, MinicashActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             },
             PendingIntent.FLAG_IMMUTABLE

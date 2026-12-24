@@ -38,4 +38,13 @@
     <string name="tx_delete_confirm_text">The transaction will be removed and the account balance adjusted. You can undo it for a few seconds.</string>
     <string name="tx_time_title">Transaction time</string>
     <string name="tx_overdraft">%1$s will be at %2$s</string>
+    <string name="tx_step_concept">Enter a description</string>
+    <string name="tx_step_amount">Enter the amount</string>
+    <string name="tx_step_category">Choose a category</string>
+    <string name="tx_step_account">Choose an account</string>
+    <string name="tx_add_expense">Add expense</string>
+    <string name="tx_add_income">Add income</string>
+    <string name="tx_add_transfer">Add transfer</string>
+    <string name="tx_draft">Draft</string>
+    <string name="tx_draft_resume">Resume</string>
 </resources>

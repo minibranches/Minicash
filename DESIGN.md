@@ -251,7 +251,7 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 | Wavy Progress Indicator | `WavyProgressIndicator` propio (Canvas) | Créditos, Fijos | Implementado (provisional) |
 | Hero de 3 tarjetas | Propio (Patrimonio, Ingresos, Gastos) | `HomeScreen` | Implementado (simétrico; ver sección 11) |
 | Donut Chart Split | Canvas propio horizontal con Top 4 | `HomeScreen` | Implementado |
-| Numpad con calculadora | Propio embebido con cinta de operadores | `AddTransactionSheet` | Implementado |
+| Numpad con calculadora | Propio embebido con fila de operadores siempre visible | `AddTransactionSheet` | Implementado |
 | Chips en píldora | `FilterChip` (`CircleShape`) | Historial, Ajustes | Implementado |
 | Animación en listas segmentadas | Morphing de esquinas con `motionScheme` | Historial, Fijos, Créditos | Pendiente |
 | `ButtonGroup` / `ToggleButton` | M3E oficial (compila con la estable 1.5.0) | Selectores de tipo y filtros | Pendiente |
@@ -263,9 +263,10 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 ## 10b. Modales de alta y edición
 
 - **Un solo cuerpo para alta y edición de movimientos:** encabezado con título y fecha, selector de tipo siempre visible (Gasto, Ingreso, Transferencia; ya no hay un paso aparte para elegirlo), monto grande con números tabulares, concepto, selectores de categoría y cuenta, teclado numérico y botón fijo abajo.
-- **Teclado:** el concepto ya no toma el foco al abrir (el teclado del sistema no tapa el numérico ni el botón). Alta y edición usan las mismas reglas del teclado (`processKeypadPress`: máximo 2 decimales, sin ceros a la izquierda). Las teclas son botones accesibles (rol, descripción y acción de clic).
-- **Acciones:** alta usa «Guardar» y edición «Guardar cambios»; si no se puede guardar, un texto dice qué falta. Eliminar tiene un único botón, abajo, y siempre pide confirmación («¿Eliminar movimiento?»); después el aviso ofrece «Deshacer».
-- **Descartar cambios:** protege concepto, monto, nota, categoría, cuentas y fecha.
+- **Teclado:** al abrir, el foco va al concepto; el teclado numérico aparece cuando se cierra el del sistema. Las operaciones `+ − × ÷` van en una fila siempre visible y las teclas miden 40 dp. Alta y edición usan las mismas reglas (`processKeypadPress`: máximo 2 decimales, sin ceros a la izquierda).
+- **Acciones:** en el alta el botón dice qué falta y lleva ahí (`nextFormStep`), y con todo listo dice «Agregar gasto», «ingreso» o «transferencia». Edición usa «Guardar cambios»; si no se puede guardar, un texto dice qué falta. Eliminar tiene un único botón, abajo, y siempre pide confirmación («¿Eliminar movimiento?»); después el aviso ofrece «Deshacer».
+- **Llenado automático:** un concepto ya usado llena categoría y cuenta (`autoFillSource`), sin pisar lo elegido a mano. Un concepto que es solo un número pasa al monto (`amountFromConcept`).
+- **Cerrar a medias:** el alta no pregunta; deja un borrador en memoria que `DraftBanner` ofrece retomar durante 8 segundos, abajo, junto al botón de agregar (o encima de la barra flotante). Edición y las demás hojas confirman antes de descartar.
 - **Compra a meses:** al editar, «Guardar» está disponible desde cualquier paso.
 - **Etiquetas:** sentence case, sin dos puntos al final, «Transferencia» sin abreviar y plural correcto («Copiar 1 partida»).
 
@@ -286,6 +287,11 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 - **Hora.** En el modal de movimientos, junto a la píldora de la fecha va otra con la hora (`TransactionTimeChip`, mismo estilo). Las filas muestran la hora delante de la cuenta; el formato sigue el idioma (`HH:mm` / `h:mm a`).
 - **Aviso de saldo.** `OverdraftWarning`: ícono de advertencia y texto en color `error` sobre «Guardar», en el lugar del mensaje de qué falta. Informa; nunca deshabilita el botón.
 - **Actualizaciones.** `UpdateRow` en Acerca de usa la fila estándar con indicador circular mientras consulta; el diálogo de versión nueva trae tamaño, notas con desplazamiento y barra de progreso al descargar. El mismo diálogo (`UpdateDialog`) aparece al abrir la app si `UpdateViewModel` encuentra una versión nueva: una revisión al día, sin mensajes si falla, sin interrumpir los atajos y sin repetir una versión rechazada con «Ahora no».
+
+## 10f. Ícono de la app y colores
+
+- **Ícono.** Un `activity-alias` por ícono (`AppIcon`), solo uno activo; la actividad real es `MinicashActivity`. `applyAppIcon` hace el cambio en `onStop`, porque Android puede cerrar la app al deshabilitar el alias en uso. «Cambiar por temporada» se revisa en ese mismo momento. Los nombres de los alias no se borran ni cambian.
+- **Colores.** `ColorPalette` tiene 24 tonos fuertes y 24 pastel en el mismo orden; el selector muestra una lista a la vez en una cuadrícula de 6 columnas.
 
 ## 11. Decisiones del PO
 

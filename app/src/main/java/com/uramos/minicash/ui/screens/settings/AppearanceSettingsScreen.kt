@@ -293,6 +293,7 @@ fun AppearanceSettingsScreen(
                     }
                 }
             }
+            item { AppIconCard(viewModel) }
             item {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val refreshLimit by viewModel.refreshRateLimit.collectAsStateWithLifecycle()

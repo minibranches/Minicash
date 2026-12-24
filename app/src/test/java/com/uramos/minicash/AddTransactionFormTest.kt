@@ -131,4 +131,61 @@ class AddTransactionFormTest {
         type("c")
         assertEquals(emptyList<String>(), suggestions())
     }
+
+    @Test
+    fun unConceptoYaUsadoLlenaCategoriaYCuentaYLasRetiraAlCambiarlo() {
+        type("cine")
+        assertEquals(1L, add.uiState.value.selectedCategoryId)
+        assertEquals(1L, add.uiState.value.selectedAccountId)
+
+        type("cines")
+        assertEquals(null, add.uiState.value.selectedCategoryId)
+        assertEquals(null, add.uiState.value.selectedAccountId)
+    }
+
+    @Test
+    fun loElegidoAManoNoLoPisaElLlenado() {
+        add.onAccountSelect(2)
+        add.onCategorySelect(5)
+
+        type("cine")
+
+        assertEquals(5L, add.uiState.value.selectedCategoryId)
+        assertEquals(2L, add.uiState.value.selectedAccountId)
+    }
+
+    @Test
+    fun unNumeroEnElConceptoPasaAlMonto() {
+        add.setConcept("8,500")
+
+        assertEquals(true, add.moveConceptToAmount())
+        assertEquals("8500", add.uiState.value.amountExpression)
+        assertEquals("", add.uiState.value.concept)
+
+        add.setConcept("12")
+        assertEquals(false, add.moveConceptToAmount())
+    }
+
+    @Test
+    fun elBorradorSeRetomaConSuPagoPendienteOSeDescarta() {
+        add.prefillForBudgetItem(planned())
+        add.keepDraft()
+        add.resetForm()
+        assertEquals("", add.uiState.value.concept)
+
+        add.resumeDraft()
+
+        assertEquals("Renta", add.uiState.value.concept)
+        assertEquals(true, add.uiState.value.resumed)
+        assertEquals(null, add.draft.value)
+        save()
+        assertEquals(true, paid())
+
+        add.setConcept("Otro")
+        add.keepDraft()
+        add.resetForm()
+        add.discardDraft()
+        add.resumeDraft()
+        assertEquals("", add.uiState.value.concept)
+    }
 }

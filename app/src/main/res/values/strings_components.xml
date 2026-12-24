@@ -29,4 +29,6 @@
         <item quantity="one">%d filtro</item>
         <item quantity="other">%d filtros</item>
     </plurals>
+    <string name="color_strong">Fuertes</string>
+    <string name="color_pastel">Pastel</string>
 </resources>

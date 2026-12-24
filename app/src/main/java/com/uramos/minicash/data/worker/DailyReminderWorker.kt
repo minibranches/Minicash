@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.uramos.minicash.MainActivity
+import com.uramos.minicash.MinicashActivity
 import com.uramos.minicash.R
 import com.uramos.minicash.data.local.MinicashDatabase
 import java.util.Calendar
@@ -63,7 +63,7 @@ class DailyReminderWorker(
             notificationManager.createNotificationChannel(channel)
         }
 
-        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+        val intent = Intent(applicationContext, MinicashActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         val pendingIntent = PendingIntent.getActivity(

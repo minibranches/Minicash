@@ -199,4 +199,20 @@
     <string name="upd_downloading">Descargando…</string>
     <string name="upd_verify_failed">La descarga no coincide con la publicada y se descartó.</string>
     <string name="upd_allow_install">Permite que Minicash instale apps y vuelve a tocar «Descargar e instalar».</string>
+    <string name="icon_title">Ícono de la app</string>
+    <string name="icon_note">El cambio se aplica al salir de la app.</string>
+    <string name="icon_colors">Colores</string>
+    <string name="icon_seasons">Temporadas</string>
+    <string name="icon_seasonal">Cambiar por temporada</string>
+    <string name="icon_seasonal_sub">Al terminar vuelve al que elegiste</string>
+    <string name="icon_blue">Azul</string>
+    <string name="icon_green">Verde</string>
+    <string name="icon_purple">Morado</string>
+    <string name="icon_pink">Rosa</string>
+    <string name="icon_orange">Naranja</string>
+    <string name="icon_dark">Oscuro</string>
+    <string name="icon_christmas">Navidad</string>
+    <string name="icon_deadday">Día de Muertos</string>
+    <string name="icon_independence">Fiestas patrias</string>
+    <string name="icon_valentine">San Valentín</string>
 </resources>

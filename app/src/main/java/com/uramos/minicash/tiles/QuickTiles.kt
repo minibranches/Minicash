@@ -5,14 +5,14 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import com.uramos.minicash.MainActivity
+import com.uramos.minicash.MinicashActivity
 import com.uramos.minicash.widget.ACTION_EXPENSE
 import com.uramos.minicash.widget.ACTION_INCOME
 import com.uramos.minicash.widget.ACTION_TRANSFER
 
 /**
  * Mosaico de ajustes rápidos que abre Minicash directo en el registro de un movimiento. Usa las mismas acciones
- * que los atajos y los widgets: `MainActivity` las traduce a nuevo gasto, ingreso o transferencia.
+ * que los atajos y los widgets: `MinicashActivity` las traduce a nuevo gasto, ingreso o transferencia.
  */
 abstract class QuickRecordTileService(
     private val action: String,
@@ -32,7 +32,7 @@ abstract class QuickRecordTileService(
     }
 
     private fun openRecord() {
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val intent = Intent(this, MinicashActivity::class.java).apply {
             action = this@QuickRecordTileService.action
             putExtra("shortcut_action", shortcutExtra)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

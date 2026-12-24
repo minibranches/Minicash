@@ -23,11 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import com.uramos.minicash.ui.components.GuardedModalBottomSheet
 import com.uramos.minicash.ui.components.MinicashFilledButton
 import com.uramos.minicash.ui.components.MinicashTextButton
-import com.uramos.minicash.ui.components.DiscardChangesDialog
-import com.uramos.minicash.ui.components.rememberDiscardGuard
 import androidx.compose.animation.AnimatedContent
 import com.uramos.minicash.ui.utils.asIconTint
 import androidx.compose.animation.AnimatedVisibility
@@ -143,7 +140,8 @@ fun AddTransactionSheet(
         }
     }
 
-    val handleDismiss = {
+    // Tras guardar: el formulario se limpia sin dejar borrador
+    val finish = {
         viewModel.resetForm()
         onDismiss()
     }
@@ -159,6 +157,9 @@ fun AddTransactionSheet(
     val conceptFocusRequester = remember { FocusRequester() }
     val noteFocusRequester = remember { FocusRequester() }
     var isSuppressingKeyboard by remember { mutableStateOf(false) }
+
+    // Abrir un formulario reemplaza cualquier borrador pendiente
+    LaunchedEffect(Unit) { viewModel.discardDraft() }
 
     // Al abrir un movimiento nuevo el foco va al concepto, con el teclado del sistema (mayúscula inicial y ✓)
     LaunchedEffect(Unit) {
@@ -205,27 +206,28 @@ fun AddTransactionSheet(
     val calculatedCents = (state.calculatedAmount * 100.0).roundToLong()
     val rawAmount = if (state.calculatedAmount > 0.0) calculatedCents else state.amountExpression.toDoubleOrNull()?.let { (it * 100.0).roundToLong() } ?: 0L
 
-    val canSave = if (isTransfer) {
-        rawAmount > 0L &&
-        selectedAccount != null &&
-        selectedDestAccount != null &&
-        selectedAccount.id != selectedDestAccount.id
-    } else {
-        rawAmount > 0L &&
-        selectedAccount != null &&
-        selectedCategory != null &&
-        state.concept.isNotBlank()
-    }
+    val step = nextFormStep(
+        type = state.type,
+        concept = state.concept,
+        amountCents = rawAmount,
+        hasAccount = selectedAccount != null,
+        hasDestination = selectedDestAccount != null && selectedDestAccount.id != selectedAccount?.id,
+        hasCategory = selectedCategory != null
+    )
 
     val currentSnapshot = listOf(
         state.concept, state.amountExpression, state.note,
         state.selectedCategoryId, state.selectedAccountId, state.selectedDestinationAccountId, state.selectedDate
     )
     val initialFormSnapshot = remember { currentSnapshot }
-    val guard = rememberDiscardGuard(isDirty = currentSnapshot != initialFormSnapshot, onDismiss = handleDismiss)
-    DiscardChangesDialog(guard)
-        GuardedModalBottomSheet(
-        guard = guard,
+    // Cerrar a medias no pregunta: queda un borrador que se puede retomar unos segundos
+    val closeKeepingDraft = {
+        if (state.resumed || currentSnapshot != initialFormSnapshot) viewModel.keepDraft()
+        finish()
+    }
+    ModalBottomSheet(
+        onDismissRequest = closeKeepingDraft,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.sheetBackground,
         contentWindowInsets = { BottomSheetDefaults.windowInsets },
         shape = MinicashShapes.SheetTop
@@ -368,8 +370,9 @@ fun AddTransactionSheet(
                                     imeAction = ImeAction.Done
                                 ),
                                 keyboardActions = KeyboardActions(
-                                    // Cierra el teclado con el mismo mecanismo que las sugerencias: evita que la hoja le devuelva el foco
-                                    onDone = { isSuppressingKeyboard = true }
+                                    // Cierra el teclado con el mismo mecanismo que las sugerencias: evita que la hoja le devuelva el foco.
+                                    // Si lo escrito era el monto, pasa a su lugar y el foco se queda para el concepto
+                                    onDone = { if (!viewModel.moveConceptToAmount()) isSuppressingKeyboard = true }
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -710,23 +713,15 @@ fun AddTransactionSheet(
                     )
                 }
 
-                    // Qué falta para guardar, siempre visible sobre el botón
-                    if (!canSave) {
-                        val missing = when {
-                            rawAmount <= 0L -> stringResource(R.string.tx_missing_amount)
-                            isTransfer -> stringResource(R.string.tx_missing_two_accounts)
-                            state.concept.isBlank() -> stringResource(R.string.tx_missing_concept)
-                            selectedCategory == null -> stringResource(R.string.tx_missing_category)
-                            else -> stringResource(R.string.tx_missing_account)
-                        }
+                    if (step == FormStep.NEEDS_TWO_ACCOUNTS || (step == FormStep.ACCOUNT && accounts.isEmpty())) {
                         Text(
-                            text = missing,
+                            text = stringResource(if (isTransfer) R.string.tx_missing_two_accounts else R.string.tx_missing_account),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
-                    } else {
+                    } else if (step == FormStep.READY) {
                         // Aviso (sin bloquear) si el gasto o la transferencia deja la cuenta de origen en negativo
                         val overdraft = overdraftBalance(selectedAccount, state.type, rawAmount)
                         if (overdraft != null && selectedAccount != null) {
@@ -734,23 +729,66 @@ fun AddTransactionSheet(
                         }
                     }
 
-                    // Botón Guardar fijo al pie, ancho completo: nunca depende del teclado que esté a la vista
+                    // Botón fijo al pie, ancho completo: guarda, o dice qué falta y lleva ahí
+                    val ready = step == FormStep.READY
                     MinicashFilledButton(
                         onClick = {
-                            haptics.confirm()
-                            viewModel.saveTransaction(onSuccess = handleDismiss)
+                            when (step) {
+                                FormStep.READY -> {
+                                    haptics.confirm()
+                                    viewModel.saveTransaction(onSuccess = finish)
+                                }
+                                FormStep.CONCEPT -> {
+                                    haptics.tick()
+                                    runCatching { conceptFocusRequester.requestFocus() }
+                                    keyboardController?.show()
+                                }
+                                FormStep.AMOUNT -> {
+                                    haptics.tick()
+                                    if (viewModel.moveConceptToAmount()) {
+                                        runCatching { conceptFocusRequester.requestFocus() }
+                                        keyboardController?.show()
+                                    } else {
+                                        // Sin el teclado del sistema queda a la vista el numérico
+                                        isSuppressingKeyboard = true
+                                    }
+                                }
+                                FormStep.CATEGORY -> {
+                                    haptics.tick()
+                                    keyboardController?.hide()
+                                    focusManager.clearFocus()
+                                    showCategorySheet = true
+                                }
+                                FormStep.ACCOUNT -> {
+                                    haptics.tick()
+                                    showAccountSheet = true
+                                }
+                                FormStep.NEEDS_TWO_ACCOUNTS -> Unit
+                            }
                         },
-                        enabled = canSave,
+                        enabled = step != FormStep.NEEDS_TWO_ACCOUNTS && !(step == FormStep.ACCOUNT && accounts.isEmpty()),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
+                            containerColor = if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (ready) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.common_save),
+                            text = stringResource(
+                                when (step) {
+                                    FormStep.CONCEPT -> R.string.tx_step_concept
+                                    FormStep.AMOUNT -> R.string.tx_step_amount
+                                    FormStep.CATEGORY -> R.string.tx_step_category
+                                    FormStep.ACCOUNT -> R.string.tx_step_account
+                                    else -> when (state.type) {
+                                        TransactionType.INCOME -> R.string.tx_add_income
+                                        TransactionType.TRANSFER -> R.string.tx_add_transfer
+                                        else -> R.string.tx_add_expense
+                                    }
+                                }
+                            ),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )

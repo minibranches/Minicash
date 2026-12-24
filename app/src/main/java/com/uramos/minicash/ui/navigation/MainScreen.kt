@@ -154,6 +154,7 @@ import com.uramos.minicash.ui.theme.MinicashShapes
 import com.uramos.minicash.ui.theme.minicashEffectsSpec
 import com.uramos.minicash.ui.theme.minicashSpatialSpec
 import com.uramos.minicash.ui.transactions.AddTransactionSheet
+import com.uramos.minicash.ui.transactions.DraftBanner
 import com.uramos.minicash.ui.screens.account.AccountDetailScreen
 import com.uramos.minicash.ui.transactions.AddTransactionViewModel
 import kotlinx.coroutines.launch
@@ -692,6 +693,24 @@ fun MainScreen(
                             )
                         }
                     }
+
+                    // El borrador va abajo, al alcance del pulgar: junto al botón de agregar, o encima de la barra flotante
+                    val draftPlace = when {
+                        inSubScreen -> Modifier.navigationBarsPadding().padding(16.dp)
+                        navBarStyle == NavBarStyle.FLOATING -> Modifier.navigationBarsPadding()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp + FAB_SIZE + 12.dp)
+                        else -> Modifier.padding(start = 16.dp, end = 16.dp + FAB_SIZE + 12.dp, bottom = 16.dp)
+                    }
+                    DraftBanner(
+                        viewModel = addTransactionViewModel,
+                        visible = !showAddSheet && !fabMenuExpanded,
+                        onResume = {
+                            addTransactionViewModel.resumeDraft()
+                            shortcutType = null
+                            showAddSheet = true
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter).then(draftPlace)
+                    )
                 }
 
                 if (navBarStyle == NavBarStyle.INTEGRATED) {
@@ -752,6 +771,9 @@ private fun IntegratedNavBar(
 }
 
 private const val NAV_SCROLL_THRESHOLD = 2f
+
+/** Alto del botón de agregar. */
+private val FAB_SIZE = 56.dp
 
 /** Alto de la cápsula flotante de pestañas: 6 dp de relleno, el destino de 40 dp y otros 6 dp. */
 private val FLOATING_BAR_HEIGHT = 52.dp

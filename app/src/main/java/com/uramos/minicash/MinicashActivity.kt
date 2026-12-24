@@ -42,6 +42,8 @@ import androidx.room.Room
 import com.uramos.minicash.data.local.MinicashDatabase
 import com.uramos.minicash.data.local.backup.AutoBackupManager
 import com.uramos.minicash.data.preferences.UserPreferences
+import com.uramos.minicash.data.preferences.effectiveIcon
+import java.time.LocalDate
 import com.uramos.minicash.ui.navigation.MainScreen
 import com.uramos.minicash.ui.screens.budget.BudgetViewModel
 import com.uramos.minicash.ui.screens.credits.CreditsViewModel
@@ -60,13 +62,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 // AppCompatActivity (que ya es una FragmentActivity) sirve al diálogo biométrico del sistema y al cambio de idioma por app
-class MainActivity : AppCompatActivity() {
+class MinicashActivity : AppCompatActivity() {
 
     private val session: AppSessionViewModel by viewModels()
     private val updates: UpdateViewModel by viewModels {
         viewModelFactory { initializer { UpdateViewModel(UserPreferences(applicationContext), appVersionName(applicationContext)) } }
     }
     private var promptShowing = false
+    private var openingOtherScreen = false
     private lateinit var db: MinicashDatabase
     private lateinit var userPreferences: UserPreferences
 
@@ -240,6 +243,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        openingOtherScreen = false
         // Si se abrió con un atajo, la persona va a anotar algo: la sugerencia espera a otra ocasión
         if (session.pendingShortcut == null) updates.checkOnOpen()
     }
@@ -254,7 +258,7 @@ class MainActivity : AppCompatActivity() {
             val enabled = userPreferences.appLockEnabled.first()
             val timeout = userPreferences.appLockTimeoutMinutes.first()
             // Si el teléfono ya no tiene bloqueo de pantalla configurado no se puede pedir nada: se deja entrar
-            val canLock = enabled && canUseAppLock(this@MainActivity)
+            val canLock = enabled && canUseAppLock(this@MinicashActivity)
             session.onReturn(enabled, canLock, timeout, SystemClock.elapsedRealtime())
             if (session.lockStatus == LockStatus.LOCKED) requestUnlock()
         }
@@ -275,12 +279,29 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    // Abrir otra pantalla desde aquí (selector de archivos, instalador) también detiene la actividad
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        openingOtherScreen = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
     override fun onStop() {
         super.onStop()
+        updateAppIcon()
         session.onStop(isChangingConfigurations, SystemClock.elapsedRealtime())
         checkAutoBackup()
         // Al salir de la app los datos pudieron cambiar: se refrescan los widgets de la pantalla de inicio
         updateMinicashWidgets(applicationContext)
+    }
+
+    /** El cambio de ícono se hace al salir: Android puede cerrar la app al deshabilitar el alias en uso. */
+    private fun updateAppIcon() {
+        if (isChangingConfigurations || openingOtherScreen || !::userPreferences.isInitialized) return
+        // Lectura bloqueante: debe aplicarse antes de que el sistema congele el proceso en segundo plano
+        val icon = runBlocking {
+            effectiveIcon(userPreferences.appIcon.first(), userPreferences.seasonalIcon.first(), LocalDate.now())
+        }
+        applyAppIcon(this, icon)
     }
 
     private fun checkAutoBackup() {

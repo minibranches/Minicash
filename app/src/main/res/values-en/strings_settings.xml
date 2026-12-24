@@ -199,4 +199,20 @@
     <string name="upd_downloading">Downloading…</string>
     <string name="upd_verify_failed">The download doesn’t match the published file and was discarded.</string>
     <string name="upd_allow_install">Allow Minicash to install apps, then tap “Download and install” again.</string>
+    <string name="icon_title">App icon</string>
+    <string name="icon_note">The change applies when you leave the app.</string>
+    <string name="icon_colors">Colors</string>
+    <string name="icon_seasons">Seasons</string>
+    <string name="icon_seasonal">Change with the season</string>
+    <string name="icon_seasonal_sub">Goes back to your pick afterwards</string>
+    <string name="icon_blue">Blue</string>
+    <string name="icon_green">Green</string>
+    <string name="icon_purple">Purple</string>
+    <string name="icon_pink">Pink</string>
+    <string name="icon_orange">Orange</string>
+    <string name="icon_dark">Dark</string>
+    <string name="icon_christmas">Christmas</string>
+    <string name="icon_deadday">Day of the Dead</string>
+    <string name="icon_independence">Independence Day</string>
+    <string name="icon_valentine">Valentine\'s Day</string>
 </resources>

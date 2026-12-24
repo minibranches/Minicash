@@ -28,6 +28,11 @@ Ideas grandes que todavía no se construyen. Cada una dice qué implica, para de
 - **Pantalla:** botón de micrófono en "Agregar movimiento" que llena el formulario; el usuario revisa antes de guardar.
 - **Permisos:** micrófono, solo al usar la función.
 
+## 5. Ideas de MonAi que quedaron fuera
+Del análisis de su video (1.12.0):
+- **Presupuesto por categoría en barras** en Inicio; depende de la idea de presupuesto ya descartada abajo.
+- **Elegir qué se pide primero**, concepto o monto. Por ahora basta con que un número en el concepto pase al monto.
+
 ## Hecho desde la última revisión
 - **Exportar a CSV** con periodo a elegir, desde Ajustes > Copias de seguridad.
 - **Bloqueo de la app** con huella, rostro o PIN del sistema, sin permisos de red.

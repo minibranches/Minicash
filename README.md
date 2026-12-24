@@ -13,7 +13,7 @@ Hecha con Kotlin, Jetpack Compose y Material 3 Expressive. Disponible en **espa�
 ## Qué hace
 
 - **Inicio.** Patrimonio total en una franja (o tarjeta), tus cuentas en un carrusel con un acabado por tipo —débito con chip, crédito con borde y «A pagar», efectivo como billete, ahorro con monedas—, la distribución del mes y los movimientos recientes. La distribución tiene cuatro estilos: dona, barras, barra apilada (la predeterminada) y Top 5 con la variación contra el mes anterior. Un selector de año y mes permite revisar meses anteriores. Desde **Ajustes → Inicio** eliges qué secciones se ven, su orden (se arrastran) y los estilos.
-- **Movimientos.** Gastos, ingresos y transferencias entre cuentas, con fecha y **hora** (se edita en el modal y ordena con precisión dentro del día), organizados por mes, con búsqueda (recuerda las búsquedas recientes) y filtros. Se elimina deslizando una fila de derecha a izquierda, con «Deshacer»; la pulsación larga activa la selección múltiple. El botón de agregar despliega Gasto, Ingreso o Transferencia, y el modal sugiere cuenta y categoría a partir de movimientos anteriores. Si un gasto o una transferencia deja la cuenta de origen en negativo, avisa sin bloquear (las tarjetas de crédito no avisan: su saldo negativo es deuda).
+- **Movimientos.** Gastos, ingresos y transferencias entre cuentas, con fecha y **hora** (se edita en el modal y ordena con precisión dentro del día), organizados por mes, con búsqueda (recuerda las búsquedas recientes) y filtros. Se elimina deslizando una fila de derecha a izquierda, con «Deshacer»; la pulsación larga activa la selección múltiple. El botón de agregar despliega Gasto, Ingreso o Transferencia, y al escribir un concepto ya usado se llenan la categoría y la cuenta, y el botón dice qué falta. Si cierras un movimiento a medias puedes retomarlo durante unos segundos. Si un gasto o una transferencia deja la cuenta de origen en negativo, avisa sin bloquear (las tarjetas de crédito no avisan: su saldo negativo es deuda).
 - **Detalle de cuenta.** Saldo, cambio del saldo en los últimos 6 meses y los movimientos de esa cuenta.
 - **Quincenas.** Planeación por quincena: los *planeados* (ingresos, gastos y reembolsos) en tarjetas de dos columnas, ordenados por fecha, con resumen de lo disponible y barra de avance. Abre en la quincena que toca (la siguiente si los gastos de la anterior ya están cubiertos) y las flechas avanzan de quincena en quincena. Las píldoras de Ingresos, Reembolsos y Gastos filtran con un toque; cada tarjeta tiene su botón para marcarla como ejecutada y se copian de una quincena a otra.
 - **Créditos.** Compras a meses en tarjetas de dos columnas, con barra de progreso ondulada, avance por mensualidad, fecha estimada de término y aviso antes de cada pago (si adelantas el pago con «Pagar mes», ese mes ya no avisa). El día de pago se configura en la institución (tarjeta o banco) y las compras lo heredan; cada compra puede usar otro día. Los liquidados quedan en una sección plegable.
@@ -23,7 +23,7 @@ Hecha con Kotlin, Jetpack Compose y Material 3 Expressive. Disponible en **espa�
 - **Navegación.** Barra con Inicio, Movimientos, Quincenas y Créditos (los módulos que ocultes no aparecen). Reportes y Ajustes están arriba a la derecha de cada pestaña. Las pestañas se cambian desde la barra, sin deslizar, para que el gesto horizontal quede libre.
 - **Widgets.** Uno con patrimonio, gasto del mes y botones de registro, y otro solo con los botones de gasto, ingreso y transferencia.
 - **Privacidad.** Opción para ocultar la vista previa en multitarea (también bloquea capturas de pantalla) y bloqueo de la app con la huella, el rostro o el PIN del teléfono, que se pide al abrir o tras un tiempo fuera de la app.
-- **Personalización.** Idioma (español o inglés), tema claro, oscuro o AMOLED, color dinámico o de acento, tipografía, barra de navegación integrada o flotante, módulos opcionales de Quincenas y Créditos, frecuencia de actualización (30, 60, 120 Hz o automática) y animaciones con rebote expresivo.
+- **Personalización.** Idioma (español o inglés), tema claro, oscuro o AMOLED, color dinámico o de acento, tipografía, barra de navegación integrada o flotante, módulos opcionales de Quincenas y Créditos, ícono de la app (seis colores y cuatro de temporada), frecuencia de actualización (30, 60, 120 Hz o automática) y animaciones con rebote expresivo.
 
 ## Idiomas
 
@@ -85,7 +85,7 @@ app/src/main/java/com/uramos/minicash/
 │   ├── screens/      inicio, movimientos, quincenas, créditos, reportes y ajustes
 │   ├── utils/        formato de moneda y fechas, idioma, insets y háptica
 │   └── theme/        colores, tipografía, formas y movimiento
-└── MainActivity.kt
+└── MinicashActivity.kt
 app/src/main/res/
 ├── values/       textos en español (predeterminado)
 └── values-en/    textos en inglés
@@ -103,7 +103,7 @@ Las pruebas unitarias cubren el cálculo de fechas de pago y la herencia entre i
 
 ## Estado
 
-Proyecto personal en uso diario. Está en versión 1.11.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
+Proyecto personal en uso diario. Está en versión 1.12.0. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Las versiones siguen [SemVer](https://semver.org/lang/es/): correcciones `1.0.x`, funciones nuevas `1.x.0`; cada release sube también `versionCode` en `app/build.gradle.kts` y lleva un tag `vX.Y.Z`.
 
 ## Licencia
 
