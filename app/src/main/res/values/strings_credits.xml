@@ -2,7 +2,7 @@
 <resources>
     <string name="credit_form_edit">Editar compra a meses</string>
     <string name="credit_delete">Eliminar crédito</string>
-    <string name="credit_delete_text">¿Deseas eliminar el registro de \"%1$s\"? Esta acción no se puede deshacer.</string>
+    <string name="credit_delete_text">Se eliminará “%1$s”. No se puede deshacer.</string>
     <string name="credit_article">Artículo o servicio</string>
     <string name="credit_article_hint">Nombre del producto o servicio</string>
     <string name="credit_pick_institution">Selecciona una institución</string>
@@ -44,7 +44,7 @@
         <item quantity="other">Recibirás el aviso %d días antes del pago.</item>
     </plurals>
     <string name="credit_filters_title">Filtros de créditos</string>
-    <string name="credit_filter_institution">Entidad bancaria / Institución</string>
+    <string name="credit_filter_institution">Institución</string>
     <string name="credit_filter_month">Mes de compra</string>
     <string name="credit_empty_title">Sin créditos activos</string>
     <string name="credit_empty_sub">No tienes compras a meses pendientes de pago.</string>
@@ -71,7 +71,7 @@
     <string name="credit_payment_note">Abono MSI - %1$s (%2$d/%3$d)</string>
     <string name="credit_debt_pending">Deuda pendiente</string>
     <plurals name="credit_monthly_active">
-        <item quantity="one">Mensual · %d activo</item>
-        <item quantity="other">Mensual · %d activos</item>
+        <item quantity="one">Mensual • %d activo</item>
+        <item quantity="other">Mensual • %d activos</item>
     </plurals>
 </resources>

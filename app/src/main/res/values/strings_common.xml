@@ -47,7 +47,6 @@
     <string name="common_done_count">Listo (%1$d)</string>
     <string name="common_all">Todos</string>
     <string name="common_remove">Quitar</string>
-    <string name="common_confirm">Confirmar</string>
     <string name="common_no_date">Sin fecha</string>
     <string name="common_from">Desde</string>
     <string name="common_to">Hacia</string>

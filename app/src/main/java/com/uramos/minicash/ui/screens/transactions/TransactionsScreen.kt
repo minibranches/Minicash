@@ -316,7 +316,9 @@ fun TransactionsScreen(
                 }
 
                 // 4. Listado de transacciones o Empty State
-                if (state.transactions.isEmpty()) {
+                if (state.isLoading) {
+                    // Todavía no se sabe si hay movimientos
+                } else if (state.transactions.isEmpty()) {
                     item(key = "empty_state") {
                         MinicashEmptyState(
                             icon = Icons.AutoMirrored.Filled.ReceiptLong,

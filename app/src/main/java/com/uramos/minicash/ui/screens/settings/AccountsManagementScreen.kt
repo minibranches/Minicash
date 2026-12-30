@@ -121,7 +121,9 @@ fun AccountsManagementScreen(
             )
         }
     ) { paddingValues ->
-        if (state.accounts.isEmpty()) {
+        if (state.isLoading) {
+            // Todavía no se sabe si hay cuentas
+        } else if (state.accounts.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

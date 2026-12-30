@@ -16,10 +16,6 @@
     <string name="home_see_more">Ver más movimientos</string>
     <string name="home_delete_selected">Eliminar seleccionados</string>
     <string name="home_view_notes">Ver notas</string>
-    <string name="greeting_2">Qué tal, %s</string>
-    <string name="greeting_3">Buen día, %s</string>
-    <string name="greeting_4">Todo listo, %s</string>
-    <string name="greeting_5">Qué hay de nuevo, %s</string>
     <plurals name="home_tx_deleted">
         <item quantity="one">Movimiento eliminado</item>
         <item quantity="other">%d movimientos eliminados</item>

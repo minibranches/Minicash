@@ -153,7 +153,6 @@ fun EditTransactionSheet(
     var pickingAccountForDestination by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
-    var showDeleteConfirm by remember { mutableStateOf(false) }
     // El teclado numérico y el del sistema ocupan el mismo lugar: se ve uno u otro según el teclado del sistema
     val imeVisible = WindowInsets.isImeVisible
 
@@ -726,8 +725,10 @@ fun EditTransactionSheet(
                         if (onDeleteTransaction != null && !imeVisible) {
                             MinicashOutlinedButton(
                                 onClick = {
-                                    haptics.tick()
-                                    showDeleteConfirm = true
+                                    // Sin pregunta previa: quien abre la hoja ofrece «Deshacer»
+                                    haptics.heavyOrDelete()
+                                    onDeleteTransaction(transaction)
+                                    onDismiss()
                                 },
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = MaterialTheme.colorScheme.error
@@ -750,31 +751,6 @@ fun EditTransactionSheet(
                         }
             }
         }
-    }
-
-    if (showDeleteConfirm && onDeleteTransaction != null) {
-        MinicashAlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(stringResource(R.string.tx_delete_confirm_title)) },
-            text = { Text(stringResource(R.string.tx_delete_confirm_text)) },
-            confirmButton = {
-                MinicashFilledButton(
-                    onClick = {
-                        showDeleteConfirm = false
-                        haptics.heavyOrDelete()
-                        onDeleteTransaction(transaction)
-                        onDismiss()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) { Text(stringResource(R.string.common_delete)) }
-            },
-            dismissButton = {
-                MinicashTextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.common_cancel)) }
-            }
-        )
     }
 
     if (showTimePicker) {

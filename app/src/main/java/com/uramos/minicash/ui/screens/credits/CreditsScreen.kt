@@ -251,7 +251,7 @@ fun CreditsScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (state.activeCredits.isEmpty()) {
+                if (!state.isLoading && state.activeCredits.isEmpty()) {
                     item(key = "credits_empty", span = { GridItemSpan(maxLineSpan) }) {
                         MinicashEmptyState(
                             icon = Icons.Default.CreditCard,
@@ -446,7 +446,7 @@ fun ConfirmCreditPaymentDialog(
             MinicashFilledButton(
                 onClick = { onConfirm(createExpenseTransaction) },
             ) {
-                Text(stringResource(R.string.common_confirm), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.credit_pay_month), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
@@ -608,6 +608,7 @@ fun CreditItemCard(
                 MinicashFilledButton(
                     onClick = onPayClick,
                     modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.filledTonalButtonColors(),
                     contentPadding = PaddingValues(horizontal = spacing.medium, vertical = spacing.extraSmall)
                 ) {
                     Text(stringResource(R.string.credit_pay_month))

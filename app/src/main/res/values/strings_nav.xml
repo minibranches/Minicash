@@ -11,5 +11,5 @@
     <string name="tx_type_income">Ingreso</string>
     <string name="tx_type_transfer">Transferencia</string>
     <string name="nav_close_menu">Cerrar menú</string>
-    <string name="nav_add">Añadir</string>
+    <string name="nav_add">Agregar</string>
 </resources>

@@ -152,7 +152,7 @@ fun PatrimonyCard(
                     Text(
                         text = (if (balance < 0) "- " else "") + kotlin.math.abs(balance).toCurrencyFormat(),
                         style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = onContainer,
                         maxLines = 1
                     )
@@ -216,7 +216,7 @@ fun PatrimonyStrip(
             Text(
                 text = (if (totalBalance < 0) "- " else "") + kotlin.math.abs(totalBalance).toCurrencyFormat(),
                 style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = onContainer,
                 maxLines = 1
             )
@@ -377,7 +377,7 @@ fun AccountTypeCard(
                 Text(
                     text = (if (account.balance < 0) "- " else "") + kotlin.math.abs(account.balance).toCurrencyFormat(),
                     style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = if (account.balance < 0 && account.type != AccountType.CREDIT_CARD) MaterialTheme.colorScheme.error else onSurface,
                     maxLines = 1
                 )

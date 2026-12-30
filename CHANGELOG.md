@@ -2,6 +2,18 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.12.1
+
+### Mejoras
+- **Saludo fijo** en Inicio: «Hola» y tu nombre.
+- **Eliminar ya no pregunta** al editar un movimiento o un planeado: se elimina y puedes tocar «Deshacer».
+- **Botones «Pagar», «Recibir» y «Pagar mes» más discretos**, para que resalte el monto.
+- **Textos más cortos y claros**, con fechas y horas iguales en toda la app.
+- **Mensajes de error** que dicen qué pasó con tus datos, sin tecnicismos.
+
+### Correcciones
+- Las pantallas ya no muestran un instante «Sin movimientos» o «Sin créditos» antes de cargar.
+
 ## 1.12.0
 
 ### Novedades

@@ -10,6 +10,6 @@
         <item quantity="other">%d pagos próximos</item>
     </plurals>
     <string name="notif_daily_channel">Recordatorios diarios</string>
-    <string name="notif_daily_channel_desc">Recordatorio para registrar transacciones diarias</string>
+    <string name="notif_daily_channel_desc">Recordatorio para registrar tus movimientos del día</string>
     <string name="notif_daily_text">¿Registraste tus gastos de hoy?</string>
 </resources>

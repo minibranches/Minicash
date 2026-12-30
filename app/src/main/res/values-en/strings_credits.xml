@@ -2,7 +2,7 @@
 <resources>
     <string name="credit_form_edit">Edit installment purchase</string>
     <string name="credit_delete">Delete credit</string>
-    <string name="credit_delete_text">Do you want to delete the record of \"%1$s\"? This action can’t be undone.</string>
+    <string name="credit_delete_text">“%1$s” will be deleted. This can’t be undone.</string>
     <string name="credit_article">Item or service</string>
     <string name="credit_article_hint">Name of the product or service</string>
     <string name="credit_pick_institution">Select an institution</string>
@@ -44,7 +44,7 @@
         <item quantity="other">You’ll get the reminder %d days before the payment.</item>
     </plurals>
     <string name="credit_filters_title">Credit filters</string>
-    <string name="credit_filter_institution">Bank / Institution</string>
+    <string name="credit_filter_institution">Institution</string>
     <string name="credit_filter_month">Purchase month</string>
     <string name="credit_empty_title">No active credits</string>
     <string name="credit_empty_sub">You have no installment purchases pending payment.</string>
@@ -71,7 +71,7 @@
     <string name="credit_payment_note">Installment payment - %1$s (%2$d/%3$d)</string>
     <string name="credit_debt_pending">Pending debt</string>
     <plurals name="credit_monthly_active">
-        <item quantity="one">Monthly · %d active</item>
-        <item quantity="other">Monthly · %d active</item>
+        <item quantity="one">Monthly • %d active</item>
+        <item quantity="other">Monthly • %d active</item>
     </plurals>
 </resources>

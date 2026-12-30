@@ -4,7 +4,6 @@ import com.uramos.minicash.i18n.AppStrings
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import com.uramos.minicash.i18n.appLocale
-import com.uramos.minicash.ui.components.InsightCard
 import com.uramos.minicash.ui.components.StatPill
 import com.uramos.minicash.ui.theme.screenBackground
 import com.uramos.minicash.ui.theme.MinicashShapes
@@ -139,7 +138,9 @@ fun ReportsScreen(
                 )
             }
 
-            if (!state.hasData) {
+            if (state.isLoading) {
+                // Todavía no se sabe si hay datos
+            } else if (!state.hasData) {
                 item {
                     MinicashEmptyState(
                         icon = Icons.Default.BarChart,
@@ -153,7 +154,23 @@ fun ReportsScreen(
             } else {
                 item { HeroBalanceCard(state) }
 
-                item { InsightCard(title = stringResource(R.string.reports_savings), text = savingsMessage(state.savingsRate)) }
+                item {
+                    MinicashCard(level = CardTonalLevel.LOW, shape = MinicashShapes.Card, modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(spacing.standard)) {
+                            Text(
+                                text = stringResource(R.string.reports_savings),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = savingsMessage(state.savingsRate),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
 
                 item { StatTiles(state) }
 
@@ -227,7 +244,7 @@ private fun HeroBalanceCard(state: ReportsUiState) {
                 Text(
                     text = animatedBalance.toCurrencyFormat(),
                     style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = onContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -251,7 +268,7 @@ private fun StatTiles(state: ReportsUiState) {
     val best = state.bestMonth
     val savings = state.averageBalance.toCompactCurrency().let { if (state.averageBalance < 0) "-$it" else it }
     val bestName = best?.month?.month?.getDisplayName(JavaTextStyle.FULL, appLocale())?.replaceFirstChar { it.uppercase() } ?: "—"
-    val bestLabel = best?.balance?.let { b -> stringResource(R.string.reports_best_month) + " · " + (if (b < 0) "-" else "") + b.toCompactCurrency() } ?: stringResource(R.string.reports_best_month)
+    val bestLabel = best?.balance?.let { b -> stringResource(R.string.reports_best_month) + " • " + (if (b < 0) "-" else "") + b.toCompactCurrency() } ?: stringResource(R.string.reports_best_month)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -400,7 +417,7 @@ private fun CategoryBars(spend: List<CategorySpend>) {
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = "${item.total.toCompactCurrency()} · ${(item.share * 100).roundToInt()} %",
+                        text = "${item.total.toCompactCurrency()} • ${(item.share * 100).roundToInt()} %",
                         style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

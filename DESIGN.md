@@ -211,6 +211,18 @@ fontFeatureSettings = "tnum"
 
 ---
 
+### Textos y acciones
+
+- **Botones con verbo** («Pagar», «Recibir», «Pagar mes»), no «Confirmar»; «Aceptar» queda para los selectores de fecha y hora.
+- **Una palabra por cosa:** «Agregar», «copia de seguridad», «movimientos», «institución», «ícono». Comillas “ ” y separador «•».
+- **Errores:** dicen qué falló y qué quedó a salvo; el mensaje técnico del sistema no se muestra (`backupErrorMessage`).
+- **Avisos:** no se anuncia lo que ya se ve en pantalla.
+- **Un solo botón lleno por vista.** En las tarjetas de una cuadrícula la acción es tonal.
+- **Vacío y carga:** el mensaje de vacío solo aparece cuando la carga terminó (`isLoading`); mientras, el espacio queda en blanco.
+- **Saludo de Inicio:** fijo, «Hola, nombre».
+
+---
+
 ## 9. Implementación y Acceso a Tokens en Código
 
 Ejemplos canónicos de acceso a tokens en composables de Minicash:
@@ -244,7 +256,6 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 | Barra flotante con FAB | Propia desacoplada con resortes | `MainScreen` | Implementado |
 | Listas segmentadas | Helper propio `rememberSegmentedShape` | Historial, Fijos, Créditos, Cuentas | Implementado (estático) |
 | Estadio de dato (`StatPill`, `StatPillMoney`) | Propio: cifra grande, etiqueta y avance como relleno del estadio | Movimientos, Créditos, Quincenas, Reportes | Implementado |
-| Aviso punteado (`InsightCard`) | Propio: borde punteado y destello, solo para mensajes que la app ya muestra | Reportes (mensaje de ahorro) | Implementado |
 | Sección plegable (`CollapsibleSectionHeader`) | Propio: píldora con contador y flecha | Créditos (Liquidados) | Implementado |
 | Chip de filtro tonal (`MinicashFilterChip`) | `FilterChip` en píldora, sin borde | Movimientos y hojas de filtros, Ajustes, Onboarding | Implementado |
 | Ícono festoneado (`ScallopedIcon`) | `MaterialShapes.Cookie9Sided` | Filas de opciones, estados vacíos, avatares de movimientos | Implementado |
@@ -264,7 +275,7 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 
 - **Un solo cuerpo para alta y edición de movimientos:** encabezado con título y fecha, selector de tipo siempre visible (Gasto, Ingreso, Transferencia; ya no hay un paso aparte para elegirlo), monto grande con números tabulares, concepto, selectores de categoría y cuenta, teclado numérico y botón fijo abajo.
 - **Teclado:** al abrir, el foco va al concepto; el teclado numérico aparece cuando se cierra el del sistema. Las operaciones `+ − × ÷` van en una fila siempre visible y las teclas miden 40 dp. Alta y edición usan las mismas reglas (`processKeypadPress`: máximo 2 decimales, sin ceros a la izquierda).
-- **Acciones:** en el alta el botón dice qué falta y lleva ahí (`nextFormStep`), y con todo listo dice «Agregar gasto», «ingreso» o «transferencia». Edición usa «Guardar cambios»; si no se puede guardar, un texto dice qué falta. Eliminar tiene un único botón, abajo, y siempre pide confirmación («¿Eliminar movimiento?»); después el aviso ofrece «Deshacer».
+- **Acciones:** en el alta el botón dice qué falta y lleva ahí (`nextFormStep`), y con todo listo dice «Agregar gasto», «ingreso» o «transferencia». Edición usa «Guardar cambios»; si no se puede guardar, un texto dice qué falta. Eliminar tiene un único botón, abajo, y no pregunta: elimina y el aviso ofrece «Deshacer», igual que al deslizar. Solo confirman las bajas que no se pueden deshacer (cuentas, categorías, créditos e instituciones).
 - **Llenado automático:** un concepto ya usado llena categoría y cuenta (`autoFillSource`), sin pisar lo elegido a mano. Un concepto que es solo un número pasa al monto (`amountFromConcept`).
 - **Cerrar a medias:** el alta no pregunta; deja un borrador en memoria que `DraftBanner` ofrece retomar durante 8 segundos, abajo, junto al botón de agregar (o encima de la barra flotante). Edición y las demás hojas confirman antes de descartar.
 - **Compra a meses:** al editar, «Guardar» está disponible desde cualquier paso.

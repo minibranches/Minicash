@@ -182,7 +182,7 @@ private fun StackedBody(stats: List<CategoryExpenseStat>, total: Long, label: St
             Text(
                 text = total.toCurrencyFormat(),
                 style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.Bold
             )
         }
         Row(
@@ -225,7 +225,7 @@ private fun StackedBody(stats: List<CategoryExpenseStat>, total: Long, label: St
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "${stat.totalAmount.toCurrencyFormat()} · ${percentText(stat.percentage)}",
+                                text = "${stat.totalAmount.toCurrencyFormat()} • ${percentText(stat.percentage)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1
@@ -259,7 +259,7 @@ private fun Top5Body(stats: List<CategoryExpenseStat>, total: Long, previous: Pr
                 Text(
                     text = total.toCurrencyFormat(),
                     style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.Bold
                 )
             }
             if (totalChange != null && previous.monthLabel.isNotBlank()) {

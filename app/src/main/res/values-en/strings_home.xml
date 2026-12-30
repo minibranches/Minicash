@@ -16,10 +16,6 @@
     <string name="home_see_more">See more transactions</string>
     <string name="home_delete_selected">Delete selected</string>
     <string name="home_view_notes">View notes</string>
-    <string name="greeting_2">How’s it going, %s</string>
-    <string name="greeting_3">Good day, %s</string>
-    <string name="greeting_4">All set, %s</string>
-    <string name="greeting_5">What’s new, %s</string>
     <plurals name="home_tx_deleted">
         <item quantity="one">Transaction deleted</item>
         <item quantity="other">%d transactions deleted</item>

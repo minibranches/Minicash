@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.uramos.minicash.ui.theme.cardSurface
 import com.uramos.minicash.ui.theme.minicashFastSpatialSpec
 
-/** Encabezado plegable de una sección («Liquidados · 2»): píldora con contador y flecha que gira al desplegar. */
+/** Encabezado plegable de una sección («Liquidados • 2»): píldora con contador y flecha que gira al desplegar. */
 @Composable
 fun CollapsibleSectionHeader(
     title: String,
@@ -57,7 +57,7 @@ fun CollapsibleSectionHeader(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = "$title · $count",
+                text = "$title • $count",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface

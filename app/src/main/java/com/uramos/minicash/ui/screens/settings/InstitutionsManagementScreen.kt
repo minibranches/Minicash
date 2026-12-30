@@ -156,7 +156,9 @@ fun InstitutionsManagementScreen(
             )
         }
     ) { paddingValues ->
-        if (state.creditInstitutions.isEmpty()) {
+        if (state.isLoading) {
+            // Todavía no se sabe si hay instituciones
+        } else if (state.creditInstitutions.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

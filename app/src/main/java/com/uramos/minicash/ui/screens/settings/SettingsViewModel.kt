@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.uramos.minicash.data.local.MinicashDatabase
 import com.uramos.minicash.data.local.backup.BackupManager
+import com.uramos.minicash.data.local.backup.backupErrorMessage
 import com.uramos.minicash.data.local.dao.AccountDao
 import com.uramos.minicash.data.local.dao.CategoryDao
 import com.uramos.minicash.data.local.entities.AccountEntity
@@ -92,7 +93,8 @@ data class SettingsUiState(
     val expenseCategories: List<CategoryEntity> = emptyList(),
     val incomeCategories: List<CategoryEntity> = emptyList(),
     val creditInstitutions: List<CreditInstitutionEntity> = emptyList(),
-    val lastAutoBackupTimestamp: Long = 0L
+    val lastAutoBackupTimestamp: Long = 0L,
+    val isLoading: Boolean = true
 )
 
 class SettingsViewModel(
@@ -198,7 +200,8 @@ class SettingsViewModel(
             accounts = accounts,
             expenseCategories = categories.filter { it.type == TransactionType.EXPENSE },
             incomeCategories = categories.filter { it.type == TransactionType.INCOME },
-            creditInstitutions = institutions
+            creditInstitutions = institutions,
+            isLoading = false
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
@@ -251,7 +254,6 @@ class SettingsViewModel(
         if (trimmed.isBlank()) return
         viewModelScope.launch {
             userPreferences.setUserName(trimmed.take(MAX_USER_NAME_LENGTH))
-            _messageEvent.emit(AppStrings.get(R.string.set_msg_name_updated))
         }
     }
 
@@ -533,7 +535,7 @@ class SettingsViewModel(
                     _messageEvent.emit(AppStrings.get(R.string.set_msg_backup_exported))
                 }
                 .onFailure {
-                    _messageEvent.emit(AppStrings.get(R.string.set_msg_backup_export_error, it.localizedMessage ?: AppStrings.get(R.string.set_msg_unknown_error)))
+                    _messageEvent.emit(backupErrorMessage(it, AppStrings.get(R.string.set_msg_backup_export_error)))
                 }
         }
     }
@@ -542,7 +544,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             backupManager.exportInternalBackup(context, source, uri)
                 .onSuccess { _messageEvent.emit(AppStrings.get(R.string.set_msg_backup_exported)) }
-                .onFailure { _messageEvent.emit(AppStrings.get(R.string.set_msg_backup_export_error, it.localizedMessage ?: AppStrings.get(R.string.set_msg_unknown_error))) }
+                .onFailure { _messageEvent.emit(backupErrorMessage(it, AppStrings.get(R.string.set_msg_backup_export_error))) }
         }
     }
 
@@ -550,7 +552,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             backupManager.exportCsv(context, uri, range)
                 .onSuccess { count -> _messageEvent.emit(AppStrings.plural(R.plurals.set_msg_csv_exported, count, count)) }
-                .onFailure { _messageEvent.emit(AppStrings.get(R.string.set_msg_csv_error, it.localizedMessage ?: AppStrings.get(R.string.set_msg_unknown_error))) }
+                .onFailure { _messageEvent.emit(backupErrorMessage(it, AppStrings.get(R.string.set_msg_csv_error))) }
         }
     }
 
@@ -558,7 +560,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             backupManager.wipeAllData(context)
                 .onSuccess { _messageEvent.emit(AppStrings.get(R.string.set_msg_wiped)) }
-                .onFailure { _messageEvent.emit(AppStrings.get(R.string.set_msg_wipe_error, it.localizedMessage ?: AppStrings.get(R.string.set_msg_unknown_error))) }
+                .onFailure { _messageEvent.emit(backupErrorMessage(it, AppStrings.get(R.string.set_msg_wipe_error))) }
         }
     }
 
@@ -569,8 +571,7 @@ class SettingsViewModel(
                     _messageEvent.emit(AppStrings.get(R.string.set_msg_restored))
                 }
                 .onFailure { err ->
-                    val errorMsg = err.localizedMessage ?: AppStrings.get(R.string.set_msg_invalid_backup)
-                    _messageEvent.emit(AppStrings.get(R.string.set_msg_restore_error, errorMsg))
+                    _messageEvent.emit(backupErrorMessage(err, AppStrings.get(R.string.set_msg_restore_error)))
                 }
         }
     }

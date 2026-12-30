@@ -384,7 +384,7 @@ private fun WelcomePage(
         Text(
             text = stringResource(R.string.ob_welcome_title),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -398,7 +398,7 @@ private fun WelcomePage(
 
         // Idioma de la app: español de fábrica; el cambio vuelve a crear la pantalla con los textos nuevos
         Text(
-            text = "Idioma · Language",
+            text = "Idioma • Language",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -497,7 +497,7 @@ private fun AccountPage(
         Text(
             text = stringResource(R.string.ob_account_title),
             style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.ExtraBold
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = stringResource(R.string.ob_account_sub),
@@ -544,7 +544,7 @@ private fun AccountPage(
                 Text(
                     text = balanceCents.toCurrencyFormat(),
                     style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
 
@@ -637,7 +637,7 @@ private fun CategoriesPage(
         Text(
             text = stringResource(R.string.ob_categories_title),
             style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.ExtraBold
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = stringResource(R.string.ob_categories_sub),

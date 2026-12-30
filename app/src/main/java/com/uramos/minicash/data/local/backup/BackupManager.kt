@@ -21,6 +21,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
+
+/** Fallo con un mensaje escrito para la persona; de los demás solo se muestra qué no se pudo hacer. */
+class BackupException(message: String) : IOException(message)
+
+/** El mensaje propio del fallo o, si es del sistema (en otro idioma y lleno de tecnicismos), [fallback]. */
+fun backupErrorMessage(error: Throwable, fallback: String): String = (error as? BackupException)?.message ?: fallback
 
 class BackupManager(
     private val database: MinicashDatabase,
@@ -41,7 +48,7 @@ class BackupManager(
             context.contentResolver.openOutputStream(uri)?.use { outputStream ->
                 outputStream.write(jsonString.toByteArray(Charsets.UTF_8))
                 outputStream.flush()
-            } ?: throw IOException(AppStrings.get(R.string.set_err_open_write))
+            } ?: throw BackupException(AppStrings.get(R.string.set_err_open_write))
         }
     }
 
@@ -49,20 +56,20 @@ class BackupManager(
         runCatching {
             val jsonString = context.contentResolver.openInputStream(uri)?.use { inputStream ->
                 inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            } ?: throw IOException(AppStrings.get(R.string.set_err_open_read))
+            } ?: throw BackupException(AppStrings.get(R.string.set_err_open_read))
 
             if (!looksLikeMinicashBackup(jsonString)) {
-                throw IllegalArgumentException(AppStrings.get(R.string.set_msg_invalid_backup))
+                throw BackupException(AppStrings.get(R.string.set_msg_invalid_backup))
             }
 
             val backup = try {
                 gson.fromJson(jsonString, MinicashBackup::class.java)
             } catch (_: Exception) {
-                throw IllegalArgumentException(AppStrings.get(R.string.set_msg_invalid_backup))
+                throw BackupException(AppStrings.get(R.string.set_msg_invalid_backup))
             }
 
             if (!validateBackupStructure(backup)) {
-                throw IllegalArgumentException(AppStrings.get(R.string.set_msg_invalid_backup))
+                throw BackupException(AppStrings.get(R.string.set_msg_invalid_backup))
             }
 
             // Red de seguridad: copia de los datos actuales antes de reemplazarlos.
@@ -122,9 +129,16 @@ class BackupManager(
             }
 
             // 4. Ajustes (fuera de la transacción de Room) y reprogramación de tareas
+            // Los datos ya se reemplazaron: un fallo aquí no puede anunciarse como «todo sigue igual»
             backup.preferences?.let { snapshot ->
-                userPreferences.restoreSnapshot(snapshot)
-                rescheduleWorkers(context)
+                try {
+                    userPreferences.restoreSnapshot(snapshot)
+                    rescheduleWorkers(context)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    throw BackupException(AppStrings.get(R.string.set_err_restore_settings))
+                }
             }
             Unit
         }
@@ -148,7 +162,7 @@ class BackupManager(
                 out.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())) // BOM para que Excel lea UTF-8
                 out.write(csv.toByteArray(Charsets.UTF_8))
                 out.flush()
-            } ?: throw IOException(AppStrings.get(R.string.set_err_open_write))
+            } ?: throw BackupException(AppStrings.get(R.string.set_err_open_write))
             transactions.size
         }
     }
@@ -173,7 +187,7 @@ class BackupManager(
         runCatching {
             context.contentResolver.openOutputStream(uri)?.use { out ->
                 source.inputStream().use { it.copyTo(out) }
-            } ?: throw IOException(AppStrings.get(R.string.set_err_open_write))
+            } ?: throw BackupException(AppStrings.get(R.string.set_err_open_write))
             Unit
         }
     }

@@ -94,8 +94,10 @@ fun AccountDetailScreen(
     val homeState by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val allAccounts by viewModel.allAccounts.collectAsStateWithLifecycle()
-    val transactions by remember(accountId) { viewModel.accountTransactions(accountId) }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
+    // Nulo mientras no llegan: sin eso la gráfica y la lista dirían «sin movimientos» antes de tiempo
+    val loadedTransactions by remember(accountId) { viewModel.accountTransactions(accountId) }
+        .collectAsStateWithLifecycle(initialValue = null as List<TransactionEntity>?)
+    val transactions = loadedTransactions.orEmpty()
     val account = homeState.accounts.firstOrNull { it.id == accountId }
 
     val categoryMap = remember(categories) { categories.associateBy({ it.id }, { it.name }) }
@@ -133,7 +135,7 @@ fun AccountDetailScreen(
             )
         }
     ) { paddingValues ->
-        if (account == null) {
+        if (account == null || loadedTransactions == null) {
             Box(Modifier.fillMaxSize().padding(paddingValues))
             return@Scaffold
         }
@@ -246,7 +248,7 @@ private fun AccountHeroCard(account: AccountEntity) {
                 Text(
                     text = (if (animatedBalance < 0) "- " else "") + abs(animatedBalance).toCurrencyFormat(),
                     style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = if (account.balance < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
                 )

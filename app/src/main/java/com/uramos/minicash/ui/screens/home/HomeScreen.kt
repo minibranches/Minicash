@@ -173,16 +173,7 @@ fun HomeScreen(
         }
     }
 
-    val greetingPattern = remember {
-        listOf(
-            AppStrings.get(R.string.greeting_1),
-            AppStrings.get(R.string.greeting_2),
-            AppStrings.get(R.string.greeting_3),
-            AppStrings.get(R.string.greeting_4),
-            AppStrings.get(R.string.greeting_5)
-        ).random()
-    }
-    val greetingText = remember(userName) { greetingPattern.format(userName) }
+    val greetingText = stringResource(R.string.greeting_1, userName)
 
     if (transactionToEdit != null) {
         EditTransactionSheet(
@@ -693,7 +684,7 @@ fun CompactTransactionRow(
         val base = if (!categoryName.isNullOrBlank()) "$accountName • $categoryName" else accountName
         // La hora va primero; los movimientos viejos guardados a medianoche exacta no la muestran
         if (com.uramos.minicash.ui.utils.hasTimeOfDay(transaction.date)) {
-            appDateFormat("HH:mm", "h:mm a").format(java.util.Date(transaction.date)) + " · " + base
+            appDateFormat("HH:mm", "h:mm a").format(java.util.Date(transaction.date)) + " • " + base
         } else {
             base
         }

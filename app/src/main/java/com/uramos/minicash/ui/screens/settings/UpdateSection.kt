@@ -79,7 +79,7 @@ fun UpdateRow(
                                 val error = result.exceptionOrNull()
                                 onMessage(
                                     if (error is IOException && error.message?.startsWith("HTTP") != true) context.getString(R.string.upd_error_offline)
-                                    else context.getString(R.string.upd_error_generic, error?.message ?: "")
+                                    else context.getString(R.string.upd_check_failed)
                                 )
                             }
                             isNewerVersion(release.version, currentVersion) -> available = release
@@ -171,7 +171,7 @@ fun UpdateDialog(release: ReleaseInfo, onLater: () -> Unit, onFinished: () -> Un
                             .onFailure {
                                 onMessage(
                                     if (it is ChecksumMismatchException) context.getString(R.string.upd_verify_failed)
-                                    else context.getString(R.string.upd_error_generic, it.message ?: "")
+                                    else context.getString(R.string.upd_download_failed)
                                 )
                             }
                         onFinished()

@@ -232,7 +232,12 @@ fun BackupSettingsScreen(
 
             item { MinicashSectionLabel(stringResource(R.string.backup_section_auto)) }
             item {
-                val timeText = "${state.autoBackupHour.toString().padStart(2, '0')}:${state.autoBackupMinute.toString().padStart(2, '0')}"
+                val timeText = appDateFormat("HH:mm", "h:mm a").format(
+                    java.util.Calendar.getInstance().apply {
+                        set(java.util.Calendar.HOUR_OF_DAY, state.autoBackupHour)
+                        set(java.util.Calendar.MINUTE, state.autoBackupMinute)
+                    }.time
+                )
                 MinicashRowGroup {
                     MinicashOptionRow(
                         title = stringResource(R.string.backup_daily),
@@ -259,7 +264,7 @@ fun BackupSettingsScreen(
                     AnimatedVisibility(visible = state.autoBackupEnabled) {
                         MinicashOptionRow(
                             title = stringResource(R.string.backup_time),
-                            subtitle = stringResource(R.string.set_hours, timeText),
+                            subtitle = timeText,
                             icon = Icons.Default.Schedule,
                             index = 1, count = 2,
                             onClick = { showTimePickerDialog = true }
@@ -270,7 +275,7 @@ fun BackupSettingsScreen(
             item {
                 val lastBackupText = remember(state.lastAutoBackupTimestamp) {
                     if (state.lastAutoBackupTimestamp > 0) {
-                        val formatted = com.uramos.minicash.i18n.appDateFormat("dd/MM/yyyy HH:mm", "MM/dd/yyyy HH:mm").format(Date(state.lastAutoBackupTimestamp))
+                        val formatted = com.uramos.minicash.i18n.appDateFormat("d MMM yyyy, HH:mm", "MMM d, yyyy, h:mm a").format(Date(state.lastAutoBackupTimestamp))
                         AppStrings.get(R.string.backup_last, formatted)
                     } else {
                         AppStrings.get(R.string.backup_never)
@@ -447,7 +452,7 @@ private fun InternalBackupsDialog(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = appDateFormat("dd/MM/yyyy HH:mm", "MM/dd/yyyy HH:mm").format(Date(backup.timestamp)),
+                                        text = appDateFormat("d MMM yyyy, HH:mm", "MMM d, yyyy, h:mm a").format(Date(backup.timestamp)),
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                     Text(

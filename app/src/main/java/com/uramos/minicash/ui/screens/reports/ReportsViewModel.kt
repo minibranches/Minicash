@@ -31,7 +31,8 @@ data class MonthlyTotals(
 data class ReportsUiState(
     val monthsRange: Int = 6,
     val months: List<MonthlyTotals> = emptyList(),
-    val categorySpend: List<CategorySpend> = emptyList()
+    val categorySpend: List<CategorySpend> = emptyList(),
+    val isLoading: Boolean = true
 ) {
     val averageIncome: Long get() = if (months.isEmpty()) 0 else months.sumOf { it.income } / months.size
     val averageExpense: Long get() = if (months.isEmpty()) 0 else months.sumOf { it.expense } / months.size
@@ -80,7 +81,8 @@ class ReportsViewModel(
                         val month = first.plusMonths(i.toLong())
                         MonthlyTotals(month, income[month] ?: 0L, expense[month] ?: 0L)
                     },
-                    categorySpend = buildCategorySpend(transactions, categories.associateBy { it.id })
+                    categorySpend = buildCategorySpend(transactions, categories.associateBy { it.id }),
+                    isLoading = false
                 )
             }
         }

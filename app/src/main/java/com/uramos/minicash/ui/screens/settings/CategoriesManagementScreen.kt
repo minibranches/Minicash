@@ -152,7 +152,9 @@ fun CategoriesManagementScreen(
             )
 
             // Lista de Categorías
-            if (filteredCategories.isEmpty()) {
+            if (state.isLoading) {
+                // Todavía no se sabe si hay categorías
+            } else if (filteredCategories.isEmpty()) {
                 MinicashEmptyState(
                     icon = Icons.Default.Category,
                     title = stringResource(R.string.cat_empty_title),
@@ -234,11 +236,6 @@ fun CategoriesManagementScreen(
                                             color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = if (isExpense) stringResource(R.string.cat_expense_kind) else stringResource(R.string.cat_income_kind),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }

@@ -1,5 +1,7 @@
 package com.uramos.minicash.ui.screens.settings
 
+import java.util.Calendar
+import com.uramos.minicash.i18n.appDateFormat
 import androidx.compose.ui.res.stringResource
 import com.uramos.minicash.R
 import android.Manifest
@@ -46,8 +48,10 @@ import com.uramos.minicash.ui.utils.openAppNotificationSettings
 import com.uramos.minicash.ui.utils.rememberMinicashHaptics
 import com.uramos.minicash.ui.utils.rememberNotificationsAllowed
 
-private fun formatClock(hour: Int, minute: Int): String =
-    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+private fun formatClock(hour: Int, minute: Int): String {
+    val time = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute) }.time
+    return appDateFormat("HH:mm", "h:mm a").format(time)
+}
 
 /**
  * Ajustes → Notificaciones: la hora de los avisos de pago y el recordatorio diario. Si algo está programado y el
@@ -123,7 +127,7 @@ fun NotificationsSettingsScreen(
                         SettingsRowItem(
                             title = stringResource(R.string.set_notif_payment_time),
                             icon = Icons.Default.Payments,
-                            value = stringResource(R.string.set_hours, formatClock(creditReminderTime.first, creditReminderTime.second)),
+                            value = formatClock(creditReminderTime.first, creditReminderTime.second),
                             onClick = { showCreditTimePicker = true },
                             showChevron = false
                         )
@@ -149,7 +153,7 @@ fun NotificationsSettingsScreen(
                             SettingsRowItem(
                                 title = stringResource(R.string.set_notif_daily_time),
                                 icon = Icons.Default.Schedule,
-                                value = stringResource(R.string.set_hours, dailyTime),
+                                value = dailyTime,
                                 onClick = { showDailyTimePicker = true },
                                 showChevron = false,
                                 index = 1, count = count

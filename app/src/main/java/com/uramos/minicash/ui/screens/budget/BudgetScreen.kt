@@ -274,7 +274,9 @@ fun BudgetScreen(
                     )
                 }
 
-                if (visibleItems.isEmpty()) {
+                if (state.isLoading) {
+                    // Todavía no se sabe si hay planeados
+                } else if (visibleItems.isEmpty()) {
                     item(key = "budget_empty", span = { GridItemSpan(maxLineSpan) }) {
                         MinicashEmptyState(
                             icon = Icons.Default.Savings,
@@ -579,7 +581,7 @@ fun BudgetItemCard(
         BudgetItemType.INCOME -> Icons.AutoMirrored.Filled.TrendingUp
         BudgetItemType.REIMBURSEMENT -> Icons.Default.Replay
     }
-    val dateFormat = remember { appDateFormat("dd/MM", "MM/dd") }
+    val dateFormat = remember { appDateFormat("d MMM", "MMM d") }
     val dateLabel = item.dueDate?.let { dateFormat.format(Date(it)) }
 
     MinicashCard(
@@ -651,18 +653,14 @@ fun BudgetItemCard(
             MoneyTextView(
                 amountCents = item.amount,
                 type = displayType,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
                 autoSizeMin = 12.sp,
                 modifier = Modifier.alpha(if (item.isPaid) 0.7f else 1f)
             )
             if (item.isPaid) {
-                MinicashFilledButton(
+                MinicashTextButton(
                     onClick = onToggleExecuted,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.secondaryContainer,
-                        contentColor = colorScheme.onSecondaryContainer
-                    ),
                     contentPadding = PaddingValues(horizontal = spacing.medium, vertical = spacing.extraSmall)
                 ) {
                     Text(stringResource(R.string.budget_reactivate))
@@ -671,6 +669,7 @@ fun BudgetItemCard(
                 MinicashFilledButton(
                     onClick = onToggleExecuted,
                     modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.filledTonalButtonColors(),
                     contentPadding = PaddingValues(horizontal = spacing.medium, vertical = spacing.extraSmall)
                 ) {
                     Text(stringResource(if (isExpense) R.string.budget_pay else R.string.budget_receive))
@@ -721,7 +720,10 @@ fun ConfirmPaymentDialog(
 
     MinicashAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.budget_confirm_title, item.concept), fontWeight = FontWeight.SemiBold) },
+        title = {
+            val title = if (item.type == BudgetItemType.EXPENSE) R.string.budget_pay_title else R.string.budget_receive_title
+            Text(stringResource(title, item.concept), fontWeight = FontWeight.SemiBold)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -748,7 +750,7 @@ fun ConfirmPaymentDialog(
             MinicashFilledButton(
                 onClick = { onConfirm(createTransaction) },
             ) {
-                Text(stringResource(R.string.common_confirm), fontWeight = FontWeight.Bold)
+                Text(stringResource(if (item.type == BudgetItemType.EXPENSE) R.string.budget_pay else R.string.budget_receive), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
@@ -877,7 +879,7 @@ fun AddBudgetItemDialog(
                     Text(
                         text = cents.toCurrencyFormat(),
                         style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -980,7 +982,6 @@ fun EditBudgetItemSheet(
     var itemType by remember { mutableStateOf(item.type) }
     var selectedDateMillis by remember { mutableStateOf<Long?>(item.dueDate ?: System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(false) }
-    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
 
     val haptic = LocalHapticFeedback.current
     val haptics = rememberMinicashHaptics()
@@ -991,33 +992,6 @@ fun EditBudgetItemSheet(
 
     
 
-    if (showDeleteConfirmDialog) {
-        MinicashAlertDialog(
-            onDismissRequest = { showDeleteConfirmDialog = false },
-            title = { Text(stringResource(R.string.budget_delete_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.budget_delete_text, item.concept)) },
-            confirmButton = {
-                MinicashFilledButton(
-                    onClick = {
-                        haptics.heavyOrDelete()
-                        onDelete(item)
-                        showDeleteConfirmDialog = false
-                        onDismiss()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                ) {
-                    Text(stringResource(R.string.common_delete), fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                MinicashTextButton(onClick = { showDeleteConfirmDialog = false }) { Text(stringResource(R.string.common_cancel)) }
-            },
-            shape = MinicashShapes.Hero
-        )
-    }
 
     val guard = rememberDiscardGuard(isDirty = concept != item.concept || amountExpression != initialVal || responsible != item.responsible || itemType != item.type || (item.dueDate != null && selectedDateMillis != item.dueDate), onDismiss = onDismiss)
     DiscardChangesDialog(guard)
@@ -1107,7 +1081,7 @@ fun EditBudgetItemSheet(
                     Text(
                         text = cents.toCurrencyFormat(),
                         style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -1157,7 +1131,11 @@ fun EditBudgetItemSheet(
             )
 
             MinicashOutlinedButton(
-                onClick = { showDeleteConfirmDialog = true },
+                onClick = {
+                    haptics.heavyOrDelete()
+                    onDelete(item)
+                    onDismiss()
+                },
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = MaterialTheme.colorScheme.error
                 ),

@@ -719,7 +719,7 @@ private fun PlanStep(
                 Text(
                     text = monthlyCents.toCurrencyFormat(),
                     style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
