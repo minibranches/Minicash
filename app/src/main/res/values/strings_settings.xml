@@ -34,6 +34,7 @@
     <string name="set_drag_to_reorder">Arrastrar para reordenar</string>
     <string name="set_home_drag_note">Mantén pulsados los puntos y arrastra para cambiar el orden.</string>
     <string name="set_home_patrimony_note">La franja ocupa una línea; la tarjeta muestra el total en grande.</string>
+    <string name="set_home_recent_note">Cuántos movimientos se ven en Inicio.</string>
     <string name="set_chosen">Elegido</string>
     <string name="set_notif_payments">Avisos de pago</string>
     <string name="set_notif_payment_time">Hora del aviso</string>

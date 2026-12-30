@@ -246,7 +246,10 @@ fun EditTransactionSheet(
                 Text(
                     text = stringResource(R.string.tx_edit_title),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                 )
 
                 Row(
@@ -277,8 +280,8 @@ fun EditTransactionSheet(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                    TransactionTimeChip(millis = selectedDateMillis, onClick = { showTimePicker = true })
                     }
+                    TransactionTimeChip(millis = selectedDateMillis, onClick = { showTimePicker = true })
                 }
             }
 

@@ -28,12 +28,20 @@ enum class PatrimonyStyle(@androidx.annotation.StringRes val labelRes: Int) {
     val displayName: String get() = com.uramos.minicash.i18n.AppStrings.get(labelRes)
 }
 
+/** Cuántos movimientos recientes se pueden mostrar en Inicio. */
+val RECENT_COUNT_OPTIONS = listOf(5, 10, 15, 20)
+const val DEFAULT_RECENT_COUNT = 10
+
+/** Cantidad guardada; sin dato o fuera de las opciones, la de fábrica. */
+fun recentCountOf(raw: Int?): Int = raw?.takeIf { it in RECENT_COUNT_OPTIONS } ?: DEFAULT_RECENT_COUNT
+
 /** Configuración de Inicio: qué secciones se ven, en qué orden y con qué estilo. */
 data class HomeLayout(
     val order: List<HomeWidget> = HomeWidget.entries,
     val hidden: Set<HomeWidget> = emptySet(),
     val distributionStyle: DistributionStyle = DistributionStyle.STACKED,
-    val patrimonyStyle: PatrimonyStyle = PatrimonyStyle.STRIP
+    val patrimonyStyle: PatrimonyStyle = PatrimonyStyle.STRIP,
+    val recentCount: Int = DEFAULT_RECENT_COUNT
 ) {
     /** Secciones a dibujar, en su orden. */
     val visible: List<HomeWidget> get() = order.filter { it !in hidden }

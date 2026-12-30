@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.uramos.minicash.data.preferences.DistributionStyle
 import com.uramos.minicash.data.preferences.HomeWidget
 import com.uramos.minicash.data.preferences.PatrimonyStyle
+import com.uramos.minicash.data.preferences.RECENT_COUNT_OPTIONS
 import com.uramos.minicash.data.preferences.moveHomeWidget
 import com.uramos.minicash.ui.components.MinicashSectionLabel
 import com.uramos.minicash.ui.components.MinicashSectionNote
@@ -194,6 +195,24 @@ fun HomeSettingsScreen(
             }
             item(key = "note_patrimony") {
                 MinicashSectionNote(stringResource(R.string.set_home_patrimony_note))
+            }
+
+            item(key = "label_recents") {
+                MinicashSectionLabel(stringResource(R.string.home_widget_recents), modifier = Modifier.padding(top = 14.dp))
+            }
+            item(key = "recents_count") {
+                MinicashSegmentedChoice(
+                    options = RECENT_COUNT_OPTIONS,
+                    isSelected = { it == layout.recentCount },
+                    onSelect = {
+                        haptics.click()
+                        viewModel.setRecentCount(it)
+                    },
+                    label = { it.toString() }
+                )
+            }
+            item(key = "note_recents") {
+                MinicashSectionNote(stringResource(R.string.set_home_recent_note))
             }
         }
     }

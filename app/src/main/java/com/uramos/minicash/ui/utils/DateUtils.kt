@@ -72,3 +72,13 @@ fun hourAndMinute(millis: Long): Pair<Int, Int> {
 /** Si [millis] trae hora; los movimientos viejos guardados a medianoche exacta se consideran sin hora. */
 fun hasTimeOfDay(millis: Long): Boolean =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalTime() != java.time.LocalTime.MIDNIGHT
+
+/** Primer instante (zona local) del día al que pertenece [millis]. */
+fun startOfDayMillis(millis: Long): Long =
+    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+        .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+/** Último instante (zona local) del día al que pertenece [millis]. */
+fun endOfDayMillis(millis: Long): Long =
+    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+        .plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1

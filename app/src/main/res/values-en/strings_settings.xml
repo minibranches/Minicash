@@ -34,6 +34,7 @@
     <string name="set_drag_to_reorder">Drag to reorder</string>
     <string name="set_home_drag_note">Press and hold the dots and drag to change the order.</string>
     <string name="set_home_patrimony_note">The strip takes one line; the card shows the total large.</string>
+    <string name="set_home_recent_note">How many transactions show on Home.</string>
     <string name="set_chosen">Selected</string>
     <string name="set_notif_payments">Payment reminders</string>
     <string name="set_notif_payment_time">Reminder time</string>

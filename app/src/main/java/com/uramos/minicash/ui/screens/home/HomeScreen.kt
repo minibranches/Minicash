@@ -239,8 +239,8 @@ fun HomeScreen(
                     MinicashLoading()
                 }
             } else {
-                val groupedRecent = remember(state.recentTransactions) {
-                    com.uramos.minicash.ui.utils.groupTransactionsByDate(state.recentTransactions)
+                val groupedRecent = remember(state.recentTransactions, state.recentDayTotals) {
+                    com.uramos.minicash.ui.utils.groupTransactionsByDate(state.recentTransactions, state.recentDayTotals)
                 }
                 val accountMap = remember(allAccounts) { allAccounts.associateBy({ it.id }, { it.name }) }
                 val layout by viewModel.homeLayout.collectAsStateWithLifecycle()

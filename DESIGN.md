@@ -283,7 +283,7 @@ Card(shape = itemShape) { /* Fila segmentada */ }
 
 ## 10c. Inicio configurable y Ajustes
 
-- **Inicio** se dibuja a partir de `HomeLayout` (DataStore): orden y secciones visibles (Patrimonio, Mis cuentas, Distribución del mes, Movimientos recientes), estilo de la distribución (dona, barras, barra apilada, Top 5) y del patrimonio (franja o tarjeta). Se edita en Ajustes → Inicio; no entra en la copia de seguridad.
+- **Inicio** se dibuja a partir de `HomeLayout` (DataStore): orden y secciones visibles (Patrimonio, Mis cuentas, Distribución del mes, Movimientos recientes), estilo de la distribución (dona, barras, barra apilada, Top 5) y del patrimonio (franja o tarjeta), y cuántos movimientos recientes se ven (5, 10, 15 o 20; 10 de fábrica). El monto junto a cada día es el total del día completo, aunque no se vean todas sus filas. Se edita en Ajustes → Inicio; no entra en la copia de seguridad.
 - **Cuentas:** `AccountTypeCard` mide siempre lo mismo y usa el color de la cuenta; el tipo se distingue por el acabado dibujado (chip, borde, billete, monedas), no por el tamaño.
 - **Créditos:** cuadrícula de 2 columnas; el avance usa `WavyProgressIndicator`.
 - **Ajustes:** grupos con `MinicashSectionLabel` y filas segmentadas de una línea (`SettingsRowItem` con valor y flecha, `SettingsSwitchItem`); lo que necesita más espacio vive en subpantallas (`settings/home`, `settings/notifications`).

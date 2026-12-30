@@ -96,6 +96,7 @@ class UserPreferences(private val context: Context) {
         val HOME_WIDGET_HIDDEN = stringPreferencesKey("home_widget_hidden")
         val HOME_DISTRIBUTION_STYLE = stringPreferencesKey("home_distribution_style")
         val HOME_PATRIMONY_STYLE = stringPreferencesKey("home_patrimony_style")
+        val HOME_RECENT_COUNT = androidx.datastore.preferences.core.intPreferencesKey("home_recent_count")
         val REFRESH_RATE_LIMIT = androidx.datastore.preferences.core.intPreferencesKey("refresh_rate_limit")
     }
 
@@ -263,7 +264,8 @@ class UserPreferences(private val context: Context) {
             order = parseHomeOrder(prefs[HOME_WIDGET_ORDER]),
             hidden = parseHomeHidden(prefs[HOME_WIDGET_HIDDEN]),
             distributionStyle = distributionStyleOf(prefs[HOME_DISTRIBUTION_STYLE]),
-            patrimonyStyle = patrimonyStyleOf(prefs[HOME_PATRIMONY_STYLE])
+            patrimonyStyle = patrimonyStyleOf(prefs[HOME_PATRIMONY_STYLE]),
+            recentCount = recentCountOf(prefs[HOME_RECENT_COUNT])
         )
     }
 
@@ -284,6 +286,10 @@ class UserPreferences(private val context: Context) {
 
     suspend fun setPatrimonyStyle(style: PatrimonyStyle) {
         context.dataStore.edit { prefs -> prefs[HOME_PATRIMONY_STYLE] = style.name }
+    }
+
+    suspend fun setRecentCount(count: Int) {
+        context.dataStore.edit { prefs -> prefs[HOME_RECENT_COUNT] = recentCountOf(count) }
     }
 
     suspend fun setRefreshRateLimit(hz: Int) {

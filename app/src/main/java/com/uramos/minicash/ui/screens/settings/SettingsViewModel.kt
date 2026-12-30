@@ -333,6 +333,10 @@ class SettingsViewModel(
         viewModelScope.launch { userPreferences.setPatrimonyStyle(style) }
     }
 
+    fun setRecentCount(count: Int) {
+        viewModelScope.launch { userPreferences.setRecentCount(count) }
+    }
+
     val refreshRateLimit: StateFlow<Int> = userPreferences.refreshRateLimit
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 

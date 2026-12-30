@@ -270,14 +270,30 @@ data class TransactionDateGroup(
     val transactions: List<com.uramos.minicash.data.local.entities.TransactionEntity>
 )
 
-fun groupTransactionsByDate(transactions: List<com.uramos.minicash.data.local.entities.TransactionEntity>): List<TransactionDateGroup> {
+/** Neto de un conjunto de movimientos: ingresos menos gastos; las transferencias no cuentan. */
+fun netTotalOf(transactions: List<com.uramos.minicash.data.local.entities.TransactionEntity>): Long =
+    transactions.sumOf { tx ->
+        when (tx.type) {
+            TransactionType.INCOME -> tx.amount
+            TransactionType.EXPENSE -> -tx.amount
+            TransactionType.TRANSFER -> 0L
+        }
+    }
+
+/**
+ * Agrupa por día. El monto de cada grupo suma sus filas, salvo que [dayTotals] traiga el total del día
+ * (clave = primer instante del día): sirve cuando la lista está recortada y no tiene el día completo.
+ */
+fun groupTransactionsByDate(
+    transactions: List<com.uramos.minicash.data.local.entities.TransactionEntity>,
+    dayTotals: Map<Long, Long> = emptyMap()
+): List<TransactionDateGroup> {
     if (transactions.isEmpty()) return emptyList()
 
     val dayKeyFmt = dayKeyFormatThreadLocal.get()
     val dayLabelFullFmt = dayLabelFullFormat()
     val yearLabelFmt = yearLabelFormat()
     val monthDayFmt = monthDayLabelFormat()
-    val todayLabel = AppStrings.get(R.string.date_today)
 
     val now = Calendar.getInstance()
     val yesterday = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
@@ -298,19 +314,13 @@ fun groupTransactionsByDate(transactions: List<com.uramos.minicash.data.local.en
                 yesterday.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
 
         val dateLabel = when {
-            isSameDay -> todayLabel
+            isSameDay -> AppStrings.get(R.string.date_today)
             isYesterday -> AppStrings.get(R.string.date_yesterday_with_day, monthDayFmt.format(target.time))
             isSameYear -> dayLabelFullFmt.format(target.time).replaceFirstChar { it.uppercase() }
             else -> yearLabelFmt.format(target.time).replaceFirstChar { it.uppercase() }
         }
 
-        val dayNetTotal = txList.sumOf { tx ->
-            when (tx.type) {
-                TransactionType.INCOME -> tx.amount
-                TransactionType.EXPENSE -> -tx.amount
-                TransactionType.TRANSFER -> 0L
-            }
-        }
+        val dayNetTotal = dayTotals[startOfDayMillis(firstMillis)] ?: netTotalOf(txList)
 
         TransactionDateGroup(
             dateKey = key,

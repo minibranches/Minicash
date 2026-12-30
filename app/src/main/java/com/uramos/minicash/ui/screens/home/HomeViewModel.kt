@@ -6,6 +6,9 @@ import com.uramos.minicash.R
 import com.uramos.minicash.i18n.appLocale
 import com.uramos.minicash.i18n.appDateFormat
 import com.uramos.minicash.ui.screens.account.transactionsOfAccount
+import com.uramos.minicash.ui.utils.endOfDayMillis
+import com.uramos.minicash.ui.utils.netTotalOf
+import com.uramos.minicash.ui.utils.startOfDayMillis
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -54,6 +57,8 @@ data class HomeUiState(
     val accounts: List<AccountEntity> = emptyList(),
     val totalBalance: Long = 0L,
     val recentTransactions: List<TransactionEntity> = emptyList(),
+    /** Total del día más antiguo de la lista, que puede venir recortado (clave = inicio del día). */
+    val recentDayTotals: Map<Long, Long> = emptyMap(),
     val monthlyExpenseStats: List<CategoryExpenseStat> = emptyList(),
     val totalMonthlyExpense: Long = 0L,
     val monthlyIncomeStats: List<CategoryExpenseStat> = emptyList(),
@@ -176,14 +181,32 @@ class HomeViewModel(
         if (month == null) currentMonthRange else flowOf(rangeOf(month))
     }
 
+    /**
+     * Los movimientos recientes y el total completo del último día mostrado. Los demás días vienen enteros,
+     * porque la lista va del más reciente al más antiguo. La cantidad se lee directo de las preferencias para
+     * no pintar primero la de fábrica.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val recents: Flow<Pair<List<TransactionEntity>, Map<Long, Long>>> =
+        (userPreferences?.homeLayout ?: flowOf(com.uramos.minicash.data.preferences.HomeLayout()))
+            .map { it.recentCount }
+            .distinctUntilChanged()
+            .flatMapLatest { limit -> transactionDao.getRecentTransactions(limit) }
+            .flatMapLatest { list ->
+                val oldest = list.lastOrNull() ?: return@flatMapLatest flowOf(list to emptyMap<Long, Long>())
+                val dayStart = startOfDayMillis(oldest.date)
+                transactionDao.getTransactionsBetween(dayStart, endOfDayMillis(oldest.date))
+                    .map { day -> list to mapOf(dayStart to netTotalOf(day)) }
+            }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<HomeUiState> = monthRange.flatMapLatest { (monthStart, monthEnd) -> combine(
         accountDao.getAllActiveAccounts(),
         accountDao.getTotalBalance(),
-        transactionDao.getRecentTransactions(),
+        recents,
         transactionDao.getTransactionsBetween(monthStart, monthEnd),
         categoryDao.getAllActiveCategories()
-    ) { accounts, totalBalance, recentTransactions, monthTransactions, categories ->
+    ) { accounts, totalBalance, (recentTransactions, recentDayTotals), monthTransactions, categories ->
         val categoriesMap = categories.associateBy { it.id }
 
         // Gastos
@@ -236,6 +259,7 @@ class HomeViewModel(
             accounts = accounts,
             totalBalance = totalBalance ?: 0L,
             recentTransactions = recentTransactions,
+            recentDayTotals = recentDayTotals,
             monthlyExpenseStats = monthlyExpenseStats,
             totalMonthlyExpense = totalMonthlyExpense,
             monthlyIncomeStats = monthlyIncomeStats,

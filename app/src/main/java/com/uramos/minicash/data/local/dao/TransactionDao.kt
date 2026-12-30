@@ -14,9 +14,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC")
     fun getAllTransactions(): Flow<List<TransactionEntity>>
 
-    // Para la pantalla de inicio: transacciones recientes (últimas 10 globales)
-    @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC LIMIT 10")
-    fun getRecentTransactions(): Flow<List<TransactionEntity>>
+    // Para la pantalla de inicio: las últimas [limit] transacciones globales
+    @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC LIMIT :limit")
+    fun getRecentTransactions(limit: Int): Flow<List<TransactionEntity>>
 
     /** Movimientos que usan la cuenta como origen o como destino. */
     @Query("SELECT COUNT(*) FROM transactions WHERE sourceAccountId = :accountId OR destinationAccountId = :accountId")

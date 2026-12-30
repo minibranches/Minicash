@@ -2,6 +2,12 @@
 
 Las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión se publica como *release* en GitHub con su tag `vX.Y.Z`.
 
+## 1.13.0
+
+- Ajustes → Inicio: elige cuántos movimientos recientes se ven (5, 10, 15 o 20).
+- En Inicio, el monto junto al día suma todos los movimientos de ese día, no solo los visibles.
+- Corregido: al editar un movimiento ya se puede cambiar la fecha; el botón de la hora la tapaba.
+
 ## 1.12.1
 
 ### Mejoras
